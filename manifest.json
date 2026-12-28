@@ -1,0 +1,20 @@
+{
+  "name": "Laberintos PWA — Jugar e Imprimir",
+  "short_name": "Laberintos",
+  "description": "Generador interactivo de laberintos para resolver con el dedo en el celular o exportar en PDF Tamaño Carta.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

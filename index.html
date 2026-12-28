@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Laberintos" />
+  <title>Laberintos v2 — PWA Móvil + PDF Carta</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    .pwa-app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Barra superior tipo App Móvil */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background-color: rgba(15, 23, 42, 0.94);
+      border-bottom: 1px solid #1e293b;
+      gap: 10px;
+    }
+
+    .brand-compact {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      color: #082f49;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .stats-inline {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stats-inline strong {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      background-color: #334155;
+    }
+
+    .chip-btn.accent {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #082f49;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .chip-btn.install-btn {
+      display: none;
+      border-color: #10b981;
+      color: #34d399;
+    }
+
+    .chip-btn.install-btn.visible {
+      display: inline-flex;
+    }
+
+    /* Selector segmentado de dificultad */
+    .controls-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background-color: #152033;
+      border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap;
+    }
+
+    .segmented-diff {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: #0f172a;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #273549;
+      flex: 1;
+      min-width: 230px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      padding: 8px 6px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn span {
+      font-size: 0.7rem;
+      opacity: 0.8;
+      margin-left: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-btn.active {
+      background-color: #1e293b;
+      color: #38bdf8;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .hint-text {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* Área central interactiva del laberinto */
+    .board-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 12px;
+      position: relative;
+      min-height: 0;
+    }
+
+    .paper-sheet {
+      display: block;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #maze-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background-color: #ffffff;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair;
+    }
+
+    /* Pulso suave en la punta del camino */
+    @keyframes pulseTip {
+      0%, 100% { transform: scale(1); opacity: 0.35; }
+      50% { transform: scale(1.55); opacity: 0.12; }
+    }
+
+    .tip-halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseTip 1.5s infinite ease-in-out;
+    }
+
+    /* Banner de victoria */
+    .win-banner {
+      display: none;
+      position: absolute;
+      inset: auto 16px 18px 16px;
+      max-width: 460px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #10b981;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .win-banner.visible {
+      display: flex;
+    }
+
+    .win-info h2 {
+      font-size: 0.98rem;
+      color: #34d399;
+      margin-bottom: 2px;
+    }
+
+    .win-info p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Barra inferior ergonómica para el pulgar en móvil */
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 14px 12px;
+      background-color: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid #1e293b;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      border-radius: 11px;
+      padding: 11px 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.98);
+    }
+
+    .dock-btn:hover {
+      background-color: #273549;
+    }
+
+    .dock-btn.active-toggle {
+      border-color: #38bdf8;
+      background-color: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+    }
+
+    .dock-btn.primary-action {
+      background-color: #273549;
+      border-color: #475569;
+    }
+
+    /* En pantallas de escritorio, centrar con barra de controles cómoda */
+    @media (min-width: 768px) {
+      .controls-strip {
+        flex-wrap: nowrap;
+      }
+
+      .hint-text {
+        width: auto;
+        text-align: right;
+      }
+
+      .bottom-dock {
+        max-width: 528px;
+        width: 100%;
+        margin: 0 auto 12px;
+        border: 1px solid #1e293b;
+        border-radius: 14px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0;
+      }
+
+      body {
+        background: #ffffff;
+      }
+
+      .top-bar,
+      .controls-strip,
+      .bottom-dock,
+      .win-banner {
+        display: none !important;
+      }
+
+      .pwa-app,
+      .board-stage {
+        display: block;
+        padding: 0;
+        margin: 0;
+      }
+
+      .paper-sheet {
+        width: 8.5in;
+        max-width: none;
+        height: 11in;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      #maze-svg {
+        width: 8.5in;
+        height: 11in;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pwa-app">
+    <header class="top-bar">
+      <div class="brand-compact">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+            <rect x="3" y="3" width="18" height="18" />
+            <path d="M3 9h12v6H9v-3M15 3v3M9 21v-3" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Laberintos v2</h1>
+          <div class="stats-inline">
+            <span id="timer-label">00:00</span>
+            <span>·</span>
+            <span><strong id="steps-label">0</strong> pasos</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btn-install" class="chip-btn install-btn" title="Instalar aplicación en el celular">
+          Instalar
+        </button>
+        <button type="button" id="btn-pdf" class="chip-btn accent" title="Descargar PDF en Tamaño Carta listo para imprimir">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          PDF Carta
+        </button>
+      </div>
+    </header>
+
+    <section class="controls-strip" aria-label="Selector de dificultad">
+      <div class="segmented-diff" role="radiogroup" aria-label="Nivel de dificultad">
+        <button type="button" class="seg-btn" data-difficulty="bajo" role="radio" aria-checked="false">
+          Bajo <span>16×20</span>
+        </button>
+        <button type="button" class="seg-btn active" data-difficulty="medio" role="radio" aria-checked="true">
+          Medio <span>26×33</span>
+        </button>
+        <button type="button" class="seg-btn" data-difficulty="alto" role="radio" aria-checked="false">
+          Alto <span>40×50</span>
+        </button>
+      </div>
+      <p class="hint-text">Desliza tu dedo desde el punto azul hasta la meta (retrocede para borrar)</p>
+    </section>
+
+    <main class="board-stage">
+      <div id="paper-sheet" class="paper-sheet">
+        <svg
+          id="maze-svg"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 612 792"
+          width="612"
+          height="792"
+          role="application"
+          aria-label="Tablero interactivo del laberinto"
+        >
+          <rect x="0" y="0" width="612" height="792" fill="#ffffff" />
+
+          <text id="svg-title" x="44" y="44" fill="#0f172a" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">LABERINTO</text>
+          <text id="svg-meta" x="568" y="44" fill="#475569" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="end">Nivel: Medio</text>
+          <line id="svg-divider" x1="44" y1="52" x2="568" y2="52" stroke="#cbd5e1" stroke-width="0.6" />
+
+          <!-- Indicador de Entrada -->
+          <text id="svg-entry-label" x="52" y="63" fill="#0284c7" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="700" text-anchor="middle">ENTRADA</text>
+          <line id="svg-entry-shaft" x1="52" y1="67" x2="52" y2="78" stroke="#0284c7" stroke-width="1.5" />
+          <polygon id="svg-entry-head" points="52,80 49,75.5 55,75.5" fill="#0284c7" />
+
+          <!-- Marcador de celda meta (Salida) -->
+          <rect id="svg-goal-cell" x="540" y="720" width="16" height="16" rx="3" fill="#dcfce7" />
+
+          <!-- Trazo interactivo del jugador -->
+          <path id="svg-user-path" d="" fill="none" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
+          <circle id="svg-tip-halo" class="tip-halo" cx="52" cy="92" r="10" fill="#0ea5e9" />
+          <circle id="svg-tip-dot" cx="52" cy="92" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5" />
+
+          <!-- Paredes del laberinto -->
+          <path id="svg-walls" d="" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="square" />
+
+          <!-- Indicador de Salida -->
+          <line id="svg-exit-shaft" x1="560" y1="741" x2="560" y2="752" stroke="#059669" stroke-width="1.5" />
+          <polygon id="svg-exit-head" points="560,754 557,749.5 563,749.5" fill="#059669" />
+          <text id="svg-exit-label" x="560" y="766" fill="#059669" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="700" text-anchor="middle">SALIDA</text>
+        </svg>
+      </div>
+
+      <div id="win-banner" class="win-banner" role="status" aria-live="polite">
+        <div class="win-info">
+          <h2>¡Laberinto resuelto!</h2>
+          <p id="win-stats-text">Completado en 00:00 con 0 pasos</p>
+        </div>
+        <button type="button" id="btn-win-next" class="chip-btn accent">Otro nuevo</button>
+      </div>
+    </main>
+
+    <footer class="bottom-dock">
+      <button type="button" id="btn-clear-path" class="dock-btn" title="Reiniciar el camino marcado desde la entrada">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18" />
+          <path d="M8 6V4h8v2" />
+          <path d="M19 6l-1 14H6L5 6" />
+        </svg>
+        Borrar trazo
+      </button>
+
+      <button type="button" id="btn-zoom" class="dock-btn" aria-pressed="false" title="Acercar cámara siguiendo tu trazo (ideal para nivel Alto)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          <line x1="11" y1="8" x2="11" y2="14" />
+          <line x1="8" y1="11" x2="14" y2="11" />
+        </svg>
+        Lupa 2×
+      </button>
+
+      <button type="button" id="btn-new-maze" class="dock-btn primary-action" title="Generar un nuevo laberinto">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 2v6h-6" />
+          <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+          <path d="M3 22v-6h6" />
+          <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+        </svg>
+        Nuevo
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const PAGE_WIDTH_PT = 612;
+      const PAGE_HEIGHT_PT = 792;
+
+      const TOP = 1;
+      const RIGHT = 2;
+      const BOTTOM = 4;
+      const LEFT = 8;
+
+      // Dimensiones calibradas tanto para tocar cómodo en celular como para imprimir en hoja Carta (proporción 4:5)
+      const DIFFICULTY_CONFIG = {
+        bajo: {
+          key: "bajo",
+          label: "Bajo",
+          cols: 16,
+          rows: 20,
+          wallWidthPt: 2.2,
+          reachSteps: 6
+        },
+        medio: {
+          key: "medio",
+          label: "Medio",
+          cols: 26,
+          rows: 33,
+          wallWidthPt: 1.55,
+          reachSteps: 8
+        },
+        alto: {
+          key: "alto",
+          label: "Alto",
+          cols: 40,
+          rows: 50,
+          wallWidthPt: 1.1,
+          reachSteps: 10
+        }
+      };
+
+      const state = {
+        difficulty: "medio",
+        maze: null,
+        layout: null,
+        path: [0],            // Lista ordenada de celdas recorridas por el jugador
+        inPathIndex: null,    // Int32Array: índice en state.path o -1
+        isDragging: false,
+        activePointerId: null,
+        solved: false,
+        zoomActive: false,
+        viewBox: { x: 0, y: 0, w: PAGE_WIDTH_PT, h: PAGE_HEIGHT_PT },
+        startedAtMs: null,
+        elapsedSec: 0,
+        timerHandle: null
+      };
+
+      function generateMaze(difficultyKey) {
+        const cfg = DIFFICULTY_CONFIG[difficultyKey] || DIFFICULTY_CONFIG.medio;
+        const cols = cfg.cols;
+        const rows = cfg.rows;
+        const total = cols * rows;
+
+        const walls = new Uint8Array(total);
+        walls.fill(TOP | RIGHT | BOTTOM | LEFT);
+
+        const visited = new Uint8Array(total);
+        const stack = new Int32Array(total);
+        let stackTop = 0;
+
+        visited[0] = 1;
+        stack[stackTop++] = 0;
+
+        const neighbors = new Int32Array(4);
+        const dirs = new Int32Array(4);
+
+        while (stackTop > 0) {
+          const current = stack[stackTop - 1];
+          const cx = current % cols;
+          const cy = (current / cols) | 0;
+          let count = 0;
+
+          if (cy > 0 && !visited[current - cols]) {
+            neighbors[count] = current - cols;
+            dirs[count] = TOP;
+            count++;
+          }
+          if (cx < cols - 1 && !visited[current + 1]) {
+            neighbors[count] = current + 1;
+            dirs[count] = RIGHT;
+            count++;
+          }
+          if (cy < rows - 1 && !visited[current + cols]) {
+            neighbors[count] = current + cols;
+            dirs[count] = BOTTOM;
+            count++;
+          }
+          if (cx > 0 && !visited[current - 1]) {
+            neighbors[count] = current - 1;
+            dirs[count] = LEFT;
+            count++;
+          }
+
+          if (count === 0) {
+            stackTop--;
+            continue;
+          }
+
+          const pick = (Math.random() * count) | 0;
+          const next = neighbors[pick];
+          const dir = dirs[pick];
+
+          if (dir === TOP) {
+            walls[current] &= ~TOP;
+            walls[next] &= ~BOTTOM;
+          } else if (dir === RIGHT) {
+            walls[current] &= ~RIGHT;
+            walls[next] &= ~LEFT;
+          } else if (dir === BOTTOM) {
+            walls[current] &= ~BOTTOM;
+            walls[next] &= ~TOP;
+          } else if (dir === LEFT) {
+            walls[current] &= ~LEFT;
+            walls[next] &= ~RIGHT;
+          }
+
+          visited[next] = 1;
+          stack[stackTop++] = next;
+        }
+
+        walls[0] &= ~TOP;
+        walls[total - 1] &= ~BOTTOM;
+
+        const id = String(Math.floor(100000 + Math.random() * 900000));
+
+        return {
+          id: id,
+          difficulty: cfg,
+          cols: cols,
+          rows: rows,
+          walls: walls
+        };
+      }
+
+      function extractMergedWallSegments(maze) {
+        const cols = maze.cols;
+        const rows = maze.rows;
+        const walls = maze.walls;
+        const segments = [];
+
+        for (let y = 0; y <= rows; y++) {
+          let runStart = -1;
+          for (let x = 0; x < cols; x++) {
+            const hasWall = y < rows
+              ? (walls[y * cols + x] & TOP) !== 0
+              : (walls[(rows - 1) * cols + x] & BOTTOM) !== 0;
+
+            if (hasWall) {
+              if (runStart === -1) runStart = x;
+            } else if (runStart !== -1) {
+              segments.push({ x1: runStart, y1: y, x2: x, y2: y });
+              runStart = -1;
+            }
+          }
+          if (runStart !== -1) {
+            segments.push({ x1: runStart, y1: y, x2: cols, y2: y });
+          }
+        }
+
+        for (let x = 0; x <= cols; x++) {
+          let runStart = -1;
+          for (let y = 0; y < rows; y++) {
+            const hasWall = x < cols
+              ? (walls[y * cols + x] & LEFT) !== 0
+              : (walls[y * cols + (cols - 1)] & RIGHT) !== 0;
+
+            if (hasWall) {
+              if (runStart === -1) runStart = y;
+            } else if (runStart !== -1) {
+              segments.push({ x1: x, y1: runStart, x2: x, y2: y });
+              runStart = -1;
+            }
+          }
+          if (runStart !== -1) {
+            segments.push({ x1: x, y1: runStart, x2: x, y2: rows });
+          }
+        }
+
+        return segments;
+      }
+
+      function computeLetterLayout(maze) {
+        const marginX = 42;
+        const headerBaselineY = 44;
+        const mazeTopMin = 84;
+        const mazeBottomMax = 738;
+
+        const availW = PAGE_WIDTH_PT - marginX * 2;
+        const availH = mazeBottomMax - mazeTopMin;
+
+        const cellSize = Math.min(availW / maze.cols, availH / maze.rows);
+        const mazeW = cellSize * maze.cols;
+        const mazeH = cellSize * maze.rows;
+
+        const originX = (PAGE_WIDTH_PT - mazeW) / 2;
+        const originY = mazeTopMin + (availH - mazeH) / 2;
+
+        return {
+          originX: originX,
+          originY: originY,
+          mazeW: mazeW,
+          mazeH: mazeH,
+          cellSize: cellSize,
+          headerBaselineY: headerBaselineY,
+          entryArrow: {
+            x: originX + cellSize * 0.5,
+            yStart: originY - 16,
+            yEnd: originY - 3,
+            labelY: originY - 21
+          },
+          exitArrow: {
+            x: originX + mazeW - cellSize * 0.5,
+            yStart: originY + mazeH + 3,
+            yEnd: originY + mazeH + 16,
+            labelY: originY + mazeH + 27
+          }
+        };
+      }
+
+      function cellCenterPt(cellIdx) {
+        const cols = state.maze.cols;
+        const cx = cellIdx % cols;
+        const cy = (cellIdx / cols) | 0;
+        return {
+          x: state.layout.originX + (cx + 0.5) * state.layout.cellSize,
+          y: state.layout.originY + (cy + 0.5) * state.layout.cellSize
+        };
+      }
+
+      function updateSvgArrow(shaftId, headId, x, y1, y2) {
+        const headLen = 4.4;
+        const headHalfW = 3.1;
+        const shaft = document.getElementById(shaftId);
+        const head = document.getElementById(headId);
+        if (shaft) {
+          shaft.setAttribute("x1", x.toFixed(2));
+          shaft.setAttribute("y1", y1.toFixed(2));
+          shaft.setAttribute("x2", x.toFixed(2));
+          shaft.setAttribute("y2", (y2 - headLen * 0.6).toFixed(2));
+        }
+        if (head) {
+          const tip = `${x.toFixed(2)},${y2.toFixed(2)}`;
+          const left = `${(x - headHalfW).toFixed(2)},${(y2 - headLen).toFixed(2)}`;
+          const right = `${(x + headHalfW).toFixed(2)},${(y2 - headLen).toFixed(2)}`;
+          head.setAttribute("points", `${tip} ${left} ${right}`);
+        }
+      }
+
+      function renderMazeStaticWalls() {
+        const maze = state.maze;
+        const layout = state.layout;
+        const segments = extractMergedWallSegments(maze);
+
+        const titleEl = document.getElementById("svg-title");
+        if (titleEl) {
+          titleEl.setAttribute("x", layout.originX.toFixed(2));
+          titleEl.setAttribute("y", layout.headerBaselineY.toFixed(2));
+        }
+
+        const metaEl = document.getElementById("svg-meta");
+        if (metaEl) {
+          metaEl.setAttribute("x", (layout.originX + layout.mazeW).toFixed(2));
+          metaEl.setAttribute("y", layout.headerBaselineY.toFixed(2));
+          metaEl.textContent = `Nivel: ${maze.difficulty.label} (${maze.cols}×${maze.rows})  |  #${maze.id}`;
+        }
+
+        const divEl = document.getElementById("svg-divider");
+        if (divEl) {
+          const divY = (layout.headerBaselineY + 8).toFixed(2);
+          divEl.setAttribute("x1", layout.originX.toFixed(2));
+          divEl.setAttribute("y1", divY);
+          divEl.setAttribute("x2", (layout.originX + layout.mazeW).toFixed(2));
+          divEl.setAttribute("y2", divY);
+        }
+
+        const entryLabel = document.getElementById("svg-entry-label");
+        if (entryLabel) {
+          entryLabel.setAttribute("x", layout.entryArrow.x.toFixed(2));
+          entryLabel.setAttribute("y", layout.entryArrow.labelY.toFixed(2));
+        }
+        updateSvgArrow("svg-entry-shaft", "svg-entry-head", layout.entryArrow.x, layout.entryArrow.yStart, layout.entryArrow.yEnd);
+
+        const exitLabel = document.getElementById("svg-exit-label");
+        if (exitLabel) {
+          exitLabel.setAttribute("x", layout.exitArrow.x.toFixed(2));
+          exitLabel.setAttribute("y", layout.exitArrow.labelY.toFixed(2));
+        }
+        updateSvgArrow("svg-exit-shaft", "svg-exit-head", layout.exitArrow.x, layout.exitArrow.yStart, layout.exitArrow.yEnd);
+
+        // Resaltar celda objetivo (Salida)
+        const goalEl = document.getElementById("svg-goal-cell");
+        if (goalEl) {
+          const pad = layout.cellSize * 0.14;
+          const gx = layout.originX + (maze.cols - 1) * layout.cellSize + pad;
+          const gy = layout.originY + (maze.rows - 1) * layout.cellSize + pad;
+          const gw = Math.max(2, layout.cellSize - pad * 2);
+          goalEl.setAttribute("x", gx.toFixed(2));
+          goalEl.setAttribute("y", gy.toFixed(2));
+          goalEl.setAttribute("width", gw.toFixed(2));
+          goalEl.setAttribute("height", gw.toFixed(2));
+        }
+
+        const pathParts = new Array(segments.length);
+        for (let i = 0; i < segments.length; i++) {
+          const s = segments[i];
+          const x1 = (layout.originX + s.x1 * layout.cellSize).toFixed(2);
+          const y1 = (layout.originY + s.y1 * layout.cellSize).toFixed(2);
+          const x2 = (layout.originX + s.x2 * layout.cellSize).toFixed(2);
+          const y2 = (layout.originY + s.y2 * layout.cellSize).toFixed(2);
+          pathParts[i] = `M${x1} ${y1}L${x2} ${y2}`;
+        }
+
+        const wallsEl = document.getElementById("svg-walls");
+        if (wallsEl) {
+          wallsEl.setAttribute("stroke-width", String(maze.difficulty.wallWidthPt));
+          wallsEl.setAttribute("d", pathParts.join(""));
+        }
+      }
+
+      function renderUserTrail() {
+        const layout = state.layout;
+        const userPathEl = document.getElementById("svg-user-path");
+        const tipDotEl = document.getElementById("svg-tip-dot");
+        const tipHaloEl = document.getElementById("svg-tip-halo");
+
+        const strokeW = Math.max(2.6, Math.min(9.5, layout.cellSize * 0.42));
+        const dotR = Math.max(3.2, Math.min(7.5, layout.cellSize * 0.3));
+
+        if (userPathEl) {
+          userPathEl.setAttribute("stroke-width", strokeW.toFixed(2));
+          userPathEl.setAttribute("stroke", state.solved ? "#10b981" : "#0ea5e9");
+
+          if (state.path.length <= 1) {
+            // Mostrar pequeño trazo de entrada hacia la primera celda
+            const c0 = cellCenterPt(0);
+            const entryTopY = layout.originY;
+            userPathEl.setAttribute("d", `M${c0.x.toFixed(2)} ${entryTopY.toFixed(2)}L${c0.x.toFixed(2)} ${c0.y.toFixed(2)}`);
+          } else {
+            const parts = new Array(state.path.length + 1);
+            const c0 = cellCenterPt(state.path[0]);
+            parts[0] = `M${c0.x.toFixed(2)} ${layout.originY.toFixed(2)}`;
+            for (let i = 0; i < state.path.length; i++) {
+              const pt = cellCenterPt(state.path[i]);
+              parts[i + 1] = `L${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`;
+            }
+            if (state.solved) {
+              const lastPt = cellCenterPt(state.path[state.path.length - 1]);
+              parts.push(`L${lastPt.x.toFixed(2)} ${(layout.originY + layout.mazeH).toFixed(2)}`);
+            }
+            userPathEl.setAttribute("d", parts.join(""));
+          }
+        }
+
+        const tipCell = state.path[state.path.length - 1];
+        const tipPt = cellCenterPt(tipCell);
+
+        if (tipDotEl) {
+          tipDotEl.setAttribute("cx", tipPt.x.toFixed(2));
+          tipDotEl.setAttribute("cy", tipPt.y.toFixed(2));
+          tipDotEl.setAttribute("r", dotR.toFixed(2));
+          tipDotEl.setAttribute("fill", state.solved ? "#059669" : "#0284c7");
+        }
+        if (tipHaloEl) {
+          tipHaloEl.setAttribute("cx", tipPt.x.toFixed(2));
+          tipHaloEl.setAttribute("cy", tipPt.y.toFixed(2));
+          tipHaloEl.setAttribute("r", (dotR * 2.1).toFixed(2));
+          tipHaloEl.setAttribute("fill", state.solved ? "#10b981" : "#0ea5e9");
+        }
+
+        const stepsEl = document.getElementById("steps-label");
+        if (stepsEl) {
+          stepsEl.textContent = String(Math.max(0, state.path.length - 1));
+        }
+
+        updateCameraViewBox(tipPt);
+      }
+
+      function updateCameraViewBox(focusPt) {
+        const svg = document.getElementById("maze-svg");
+        if (!svg) return;
+
+        if (!state.zoomActive) {
+          state.viewBox = { x: 0, y: 0, w: PAGE_WIDTH_PT, h: PAGE_HEIGHT_PT };
+        } else {
+          const zoomFactor = 2.15;
+          const vw = PAGE_WIDTH_PT / zoomFactor;
+          const vh = PAGE_HEIGHT_PT / zoomFactor;
+          let vx = focusPt.x - vw / 2;
+          let vy = focusPt.y - vh / 2;
+          vx = Math.max(0, Math.min(PAGE_WIDTH_PT - vw, vx));
+          vy = Math.max(0, Math.min(PAGE_HEIGHT_PT - vh, vy));
+          state.viewBox = { x: vx, y: vy, w: vw, h: vh };
+        }
+
+        const vb = state.viewBox;
+        svg.setAttribute("viewBox", `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
+      }
+
+      function formatTime(sec) {
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        return String(mins).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
+      }
+
+      function ensureTimerStarted() {
+        if (state.startedAtMs !== null || state.solved) return;
+        state.startedAtMs = Date.now();
+        state.timerHandle = setInterval(function () {
+          if (state.solved || state.startedAtMs === null) return;
+          state.elapsedSec = Math.floor((Date.now() - state.startedAtMs) / 1000);
+          const lbl = document.getElementById("timer-label");
+          if (lbl) lbl.textContent = formatTime(state.elapsedSec);
+        }, 500);
+      }
+
+      function stopAndResetTimer() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+        state.startedAtMs = null;
+        state.elapsedSec = 0;
+        const lbl = document.getElementById("timer-label");
+        if (lbl) lbl.textContent = "00:00";
+      }
+
+      /**
+       * Busca un camino corto abierto (sin atravesar paredes) de longitud <= maxSteps
+       * entre startCell y targetCell usando BFS acotado.
+       */
+      function findShortCorridorPath(startCell, targetCell, maxSteps) {
+        if (startCell === targetCell) return [];
+        const maze = state.maze;
+        const cols = maze.cols;
+        const rows = maze.rows;
+        const walls = maze.walls;
+
+        const queue = [startCell];
+        const depthMap = new Map();
+        const parentMap = new Map();
+        depthMap.set(startCell, 0);
+
+        let head = 0;
+        while (head < queue.length) {
+          const u = queue[head++];
+          const d = depthMap.get(u);
+          if (d >= maxSteps) continue;
+
+          const ux = u % cols;
+          const uy = (u / cols) | 0;
+          const w = walls[u];
+
+          const candidates = [];
+          if (uy > 0 && !(w & TOP)) candidates.push(u - cols);
+          if (ux < cols - 1 && !(w & RIGHT)) candidates.push(u + 1);
+          if (uy < rows - 1 && !(w & BOTTOM)) candidates.push(u + cols);
+          if (ux > 0 && !(w & LEFT)) candidates.push(u - 1);
+
+          for (let i = 0; i < candidates.length; i++) {
+            const v = candidates[i];
+            if (depthMap.has(v)) continue;
+            parentMap.set(v, u);
+            if (v === targetCell) {
+              const steps = [];
+              let cur = v;
+              while (cur !== startCell) {
+                steps.push(cur);
+                cur = parentMap.get(cur);
+              }
+              steps.reverse();
+              return steps;
+            }
+            depthMap.set(v, d + 1);
+            queue.push(v);
+          }
+        }
+
+        return null;
+      }
+
+      function stepToAdjacentCell(nextCell) {
+        if (state.solved) return false;
+        const len = state.path.length;
+        const tip = state.path[len - 1];
+        if (nextCell === tip) return false;
+
+        ensureTimerStarted();
+
+        // Si retrocede a la celda inmediatamente anterior, deshacer limpio
+        if (len >= 2 && nextCell === state.path[len - 2]) {
+          const removed = state.path.pop();
+          state.inPathIndex[removed] = -1;
+          return true;
+        }
+
+        // Si toca una celda previa de su propio camino, rebobinar hasta ahí
+        const existingIdx = state.inPathIndex[nextCell];
+        if (existingIdx !== -1) {
+          while (state.path.length - 1 > existingIdx) {
+            const rem = state.path.pop();
+            state.inPathIndex[rem] = -1;
+          }
+          return true;
+        }
+
+        // Avanzar a nueva celda
+        state.inPathIndex[nextCell] = state.path.length;
+        state.path.push(nextCell);
+
+        // Verificar llegada a la Salida
+        const goalCell = state.maze.cols * state.maze.rows - 1;
+        if (nextCell === goalCell) {
+          onMazeSolved();
+        }
+        return true;
+      }
+
+      function onMazeSolved() {
+        state.solved = true;
+        state.isDragging = false;
+        if (state.startedAtMs !== null) {
+          state.elapsedSec = Math.max(1, Math.floor((Date.now() - state.startedAtMs) / 1000));
+        }
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+
+        const lbl = document.getElementById("timer-label");
+        if (lbl) lbl.textContent = formatTime(state.elapsedSec);
+
+        const banner = document.getElementById("win-banner");
+        const statsTxt = document.getElementById("win-stats-text");
+        if (statsTxt) {
+          statsTxt.textContent = `Tiempo: ${formatTime(state.elapsedSec)} · ${state.path.length - 1} pasos (${state.maze.difficulty.label})`;
+        }
+        if (banner) {
+          banner.classList.add("visible");
+        }
+
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          try { navigator.vibrate([35, 50, 80]); } catch (_) {}
+        }
+      }
+
+      function clientPointToCell(clientX, clientY) {
+        const svg = document.getElementById("maze-svg");
+        if (!svg || !state.layout || !state.maze) return -1;
+
+        const rect = svg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return -1;
+
+        const vb = state.viewBox;
+        const svgX = vb.x + ((clientX - rect.left) / rect.width) * vb.w;
+        const svgY = vb.y + ((clientY - rect.top) / rect.height) * vb.h;
+
+        const relX = svgX - state.layout.originX;
+        const relY = svgY - state.layout.originY;
+
+        // Permitir un pequeño margen alrededor del borde del laberinto mientras se arrastra
+        const margin = state.layout.cellSize * 1.2;
+        if (
+          relX < -margin ||
+          relY < -margin ||
+          relX > state.layout.mazeW + margin ||
+          relY > state.layout.mazeH + margin
+        ) {
+          return -1;
+        }
+
+        let gx = Math.floor(relX / state.layout.cellSize);
+        let gy = Math.floor(relY / state.layout.cellSize);
+        gx = Math.max(0, Math.min(state.maze.cols - 1, gx));
+        gy = Math.max(0, Math.min(state.maze.rows - 1, gy));
+
+        return gy * state.maze.cols + gx;
+      }
+
+      function handlePointerTouchCell(targetCell, isInitialDown) {
+        if (targetCell < 0 || state.solved) return;
+
+        const tip = state.path[state.path.length - 1];
+        const maxReach = state.maze.difficulty.reachSteps;
+
+        // 1. Intentar avanzar/retroceder desde la punta actual por pasillos abiertos
+        const stepsFromTip = findShortCorridorPath(tip, targetCell, maxReach);
+        if (stepsFromTip !== null) {
+          let changed = false;
+          for (let i = 0; i < stepsFromTip.length; i++) {
+            if (stepToAdjacentCell(stepsFromTip[i])) changed = true;
+          }
+          if (changed) renderUserTrail();
+          return;
+        }
+
+        // 2. Si el usuario toca directamente una bifurcación previa de su propio trazo azul al iniciar el toque,
+        // rebobinar hasta ese punto para que pueda tomar otra ruta fácilmente
+        if (isInitialDown && state.inPathIndex[targetCell] !== -1) {
+          ensureTimerStarted();
+          const targetIdx = state.inPathIndex[targetCell];
+          while (state.path.length - 1 > targetIdx) {
+            const rem = state.path.pop();
+            state.inPathIndex[rem] = -1;
+          }
+          renderUserTrail();
+        }
+      }
+
+      function clearUserPath() {
+        if (!state.maze) return;
+        state.solved = false;
+        state.path = [0];
+        state.inPathIndex = new Int32Array(state.maze.cols * state.maze.rows);
+        state.inPathIndex.fill(-1);
+        state.inPathIndex[0] = 0;
+
+        const banner = document.getElementById("win-banner");
+        if (banner) banner.classList.remove("visible");
+
+        stopAndResetTimer();
+        renderUserTrail();
+      }
+
+      function startNewMaze() {
+        state.maze = generateMaze(state.difficulty);
+        state.layout = computeLetterLayout(state.maze);
+        renderMazeStaticWalls();
+        clearUserPath();
+      }
+
+      function setDifficulty(newDiff) {
+        if (!DIFFICULTY_CONFIG[newDiff]) return;
+        state.difficulty = newDiff;
+
+        const btns = document.querySelectorAll(".seg-btn");
+        for (let i = 0; i < btns.length; i++) {
+          const b = btns[i];
+          const active = b.getAttribute("data-difficulty") === newDiff;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-checked", active ? "true" : "false");
+        }
+
+        startNewMaze();
+      }
+
+      function toggleZoom() {
+        state.zoomActive = !state.zoomActive;
+        const btn = document.getElementById("btn-zoom");
+        if (btn) {
+          btn.classList.toggle("active-toggle", state.zoomActive);
+          btn.setAttribute("aria-pressed", state.zoomActive ? "true" : "false");
+        }
+        const tipPt = cellCenterPt(state.path[state.path.length - 1]);
+        updateCameraViewBox(tipPt);
+      }
+
+      // --- Exportador PDF Tamaño Carta Vectorial (612 x 792 pt) ---
+      function pdfEscapeWinAnsi(text) {
+        let out = "";
+        for (let i = 0; i < text.length; i++) {
+          const code = text.charCodeAt(i);
+          if (code === 0x28 || code === 0x29 || code === 0x5c) {
+            out += "\\" + text[i];
+          } else if (code >= 32 && code <= 126) {
+            out += text[i];
+          } else if (code <= 255) {
+            out += "\\" + code.toString(8).padStart(3, "0");
+          } else {
+            out += "?";
+          }
+        }
+        return out;
+      }
+
+      function measureHelveticaWidth(text, fontSize) {
+        const narrow = "ijlI1|.,:;'! ";
+        const wide = "MW@#%&";
+        let units = 0;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (narrow.indexOf(ch) !== -1) units += 278;
+          else if (wide.indexOf(ch) !== -1) units += 833;
+          else if (ch >= "A" && ch <= "Z") units += 680;
+          else units += 535;
+        }
+        return (units / 1000) * fontSize;
+      }
+
+      function appendDownArrowPdfOps(ops, x, yStartTop, yEndTop, fmt, pdfY) {
+        const headLen = 4.2;
+        const headHalfW = 3.0;
+        ops.push("1.3 w");
+        ops.push("0 J");
+        ops.push(`${fmt(x)} ${fmt(pdfY(yStartTop))} m ${fmt(x)} ${fmt(pdfY(yEndTop - headLen * 0.6))} l S`);
+        const tipY = pdfY(yEndTop);
+        const baseY = pdfY(yEndTop - headLen);
+        ops.push(`${fmt(x)} ${fmt(tipY)} m ${fmt(x - headHalfW)} ${fmt(baseY)} l ${fmt(x + headHalfW)} ${fmt(baseY)} l h f`);
+      }
+
+      function buildLetterPdfBytes(maze) {
+        const layout = computeLetterLayout(maze);
+        const segments = extractMergedWallSegments(maze);
+        const fmt = function (n) { return Number(n).toFixed(2); };
+        const pdfY = function (topY) { return PAGE_HEIGHT_PT - topY; };
+        const ops = [];
+
+        ops.push("0 0 0 rg");
+        ops.push("BT /F2 15 Tf");
+        ops.push(`${fmt(layout.originX)} ${fmt(pdfY(layout.headerBaselineY))} Td`);
+        ops.push(`(${pdfEscapeWinAnsi("LABERINTO")}) Tj ET`);
+
+        const metaText = `Dificultad: ${maze.difficulty.label} (${maze.cols}x${maze.rows})  |  ID #${maze.id}`;
+        const metaWidth = measureHelveticaWidth(metaText, 10.5);
+        ops.push("0.2 0.25 0.33 rg");
+        ops.push("BT /F1 10.5 Tf");
+        ops.push(`${fmt(layout.originX + layout.mazeW - metaWidth)} ${fmt(pdfY(layout.headerBaselineY))} Td`);
+        ops.push(`(${pdfEscapeWinAnsi(metaText)}) Tj ET`);
+
+        const divY = pdfY(layout.headerBaselineY + 8);
+        ops.push("0.78 0.82 0.88 RG 0.6 w 0 J");
+        ops.push(`${fmt(layout.originX)} ${fmt(divY)} m ${fmt(layout.originX + layout.mazeW)} ${fmt(divY)} l S`);
+
+        ops.push("0 0 0 rg 0 0 0 RG");
+        const entryW = measureHelveticaWidth("ENTRADA", 7.5) * 1.05;
+        ops.push(`BT /F2 7.5 Tf ${fmt(layout.entryArrow.x - entryW / 2)} ${fmt(pdfY(layout.entryArrow.labelY))} Td (ENTRADA) Tj ET`);
+        appendDownArrowPdfOps(ops, layout.entryArrow.x, layout.entryArrow.yStart, layout.entryArrow.yEnd, fmt, pdfY);
+        appendDownArrowPdfOps(ops, layout.exitArrow.x, layout.exitArrow.yStart, layout.exitArrow.yEnd, fmt, pdfY);
+        const exitW = measureHelveticaWidth("SALIDA", 7.5) * 1.05;
+        ops.push(`BT /F2 7.5 Tf ${fmt(layout.exitArrow.x - exitW / 2)} ${fmt(pdfY(layout.exitArrow.labelY))} Td (SALIDA) Tj ET`);
+
+        ops.push(`0 0 0 RG ${fmt(maze.difficulty.wallWidthPt)} w 2 J`);
+        for (let i = 0; i < segments.length; i++) {
+          const s = segments[i];
+          const x1 = layout.originX + s.x1 * layout.cellSize;
+          const y1 = pdfY(layout.originY + s.y1 * layout.cellSize);
+          const x2 = layout.originX + s.x2 * layout.cellSize;
+          const y2 = pdfY(layout.originY + s.y2 * layout.cellSize);
+          ops.push(`${fmt(x1)} ${fmt(y1)} m ${fmt(x2)} ${fmt(y2)} l`);
+        }
+        ops.push("S");
+
+        const contentStream = ops.join("\n") + "\n";
+        const objects = [
+          "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+          "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+          `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH_PT} ${PAGE_HEIGHT_PT}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n`,
+          "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
+          "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+          `6 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`
+        ];
+
+        let pdf = "%PDF-1.4\n";
+        const offsets = [0];
+        for (let i = 0; i < objects.length; i++) {
+          offsets.push(pdf.length);
+          pdf += objects[i];
+        }
+        const xrefStart = pdf.length;
+        const totalObjs = objects.length + 1;
+        pdf += `xref\n0 ${totalObjs}\n0000000000 65535 f \n`;
+        for (let i = 1; i < totalObjs; i++) {
+          pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+        }
+        pdf += `trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+
+        return new TextEncoder().encode(pdf);
+      }
+
+      function downloadPdf() {
+        if (!state.maze) return;
+        const bytes = buildLetterPdfBytes(state.maze);
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `laberinto-${state.maze.difficulty.key}-${state.maze.id}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      }
+
+      // --- Eventos táctiles / puntero y teclado ---
+      const svgEl = document.getElementById("maze-svg");
+      if (svgEl) {
+        svgEl.addEventListener("pointerdown", function (e) {
+          if (state.solved) return;
+          e.preventDefault();
+          state.isDragging = true;
+          state.activePointerId = e.pointerId;
+          if (typeof svgEl.setPointerCapture === "function") {
+            try { svgEl.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+          const cell = clientPointToCell(e.clientX, e.clientY);
+          handlePointerTouchCell(cell, true);
+        });
+
+        svgEl.addEventListener("pointermove", function (e) {
+          if (!state.isDragging || state.activePointerId !== e.pointerId) return;
+          e.preventDefault();
+          const cell = clientPointToCell(e.clientX, e.clientY);
+          handlePointerTouchCell(cell, false);
+        });
+
+        const endDrag = function (e) {
+          if (state.activePointerId === e.pointerId) {
+            state.isDragging = false;
+            state.activePointerId = null;
+          }
+        };
+        svgEl.addEventListener("pointerup", endDrag);
+        svgEl.addEventListener("pointercancel", endDrag);
+      }
+
+      // Soporte de teclado para jugar también desde PC (Flechas / WASD)
+      window.addEventListener("keydown", function (e) {
+        if (!state.maze || state.solved) return;
+        const keyMap = {
+          ArrowUp: TOP, w: TOP, W: TOP,
+          ArrowRight: RIGHT, d: RIGHT, D: RIGHT,
+          ArrowDown: BOTTOM, s: BOTTOM, S: BOTTOM,
+          ArrowLeft: LEFT, a: LEFT, A: LEFT
+        };
+        const dir = keyMap[e.key];
+        if (!dir) return;
+        e.preventDefault();
+
+        const tip = state.path[state.path.length - 1];
+        const w = state.maze.walls[tip];
+        if ((w & dir) !== 0) return;
+
+        const cols = state.maze.cols;
+        let next = tip;
+        if (dir === TOP && tip >= cols) next = tip - cols;
+        else if (dir === RIGHT && (tip % cols) < cols - 1) next = tip + 1;
+        else if (dir === BOTTOM && tip < cols * (state.maze.rows - 1)) next = tip + cols;
+        else if (dir === LEFT && (tip % cols) > 0) next = tip - 1;
+
+        if (next !== tip && stepToAdjacentCell(next)) {
+          renderUserTrail();
+        }
+      });
+
+      // Botones de interfaz
+      const diffBtns = document.querySelectorAll(".seg-btn");
+      for (let i = 0; i < diffBtns.length; i++) {
+        diffBtns[i].addEventListener("click", function () {
+          setDifficulty(this.getAttribute("data-difficulty"));
+        });
+      }
+
+      const clearBtn = document.getElementById("btn-clear-path");
+      if (clearBtn) clearBtn.addEventListener("click", clearUserPath);
+
+      const zoomBtn = document.getElementById("btn-zoom");
+      if (zoomBtn) zoomBtn.addEventListener("click", toggleZoom);
+
+      const newBtn = document.getElementById("btn-new-maze");
+      if (newBtn) newBtn.addEventListener("click", startNewMaze);
+
+      const winNextBtn = document.getElementById("btn-win-next");
+      if (winNextBtn) winNextBtn.addEventListener("click", startNewMaze);
+
+      const pdfBtn = document.getElementById("btn-pdf");
+      if (pdfBtn) pdfBtn.addEventListener("click", downloadPdf);
+
+      // Instalación PWA (Android / Chrome / Edge) + Service Worker
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById("btn-install");
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.classList.add("visible");
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener("click", function () {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.finally(function () {
+            deferredInstallPrompt = null;
+            installBtn.classList.remove("visible");
+          });
+        });
+      }
+
+      if (
+        typeof navigator !== "undefined" &&
+        "serviceWorker" in navigator &&
+        (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")
+      ) {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      }
+
+      startNewMaze();
+    })();
+  </script>
+</body>
+</html>
