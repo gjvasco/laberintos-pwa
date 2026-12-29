@@ -1,7 +1,7 @@
 {
-  "name": "Laberintos PWA — Jugar e Imprimir",
-  "short_name": "Laberintos",
-  "description": "Generador interactivo de laberintos para resolver con el dedo en el celular o exportar en PDF Tamaño Carta.",
+  "name": "Juegos de Viaje — Hub Familiar",
+  "short_name": "Juegos Viaje",
+  "description": "Hub de juegos familiares offline para el celular: Puntos y Cajas con iniciales, Ahorcado infantil, 3 en Línea y Laberintos con PDF Carta.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

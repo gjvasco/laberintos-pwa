@@ -1,10 +1,9 @@
-# Laberintos PWA (v2)
+# Juegos de Viaje — Hub Familiar (PWA)
 
-Generador interactivo de laberintos diseñado como **PWA móvil** y exportador vectorial en **PDF Tamaño Carta (8.5" × 11")**.
+Hub de juegos clásicos de papel y lápiz adaptado para jugar en familia desde un solo celular (**100 % offline, sin anuncios, instalable como PWA**), pensado especialmente para niños (~7 años) y padres durante viajes o salas de espera.
 
-## Características
-- **3 niveles de dificultad:** Bajo (`16×20`), Medio (`26×33`) y Alto (`40×50`).
-- **Trazado táctil inteligente:** Desliza el dedo desde la entrada por los pasillos sin atravesar muros y retrocede para borrar.
-- **Lupa `2×` con seguimiento:** Cámara que acompaña automáticamente la punta de tu trazo en pantallas móviles.
-- **Exportación PDF Tamaño Carta:** Descarga vectorial nítida (`612 × 792 pt`) lista para imprimir, sin dependencias externas.
-- **Instalable y Offline:** Incluye `manifest.json` y Service Worker (`sw.js`) para instalar en Android e iOS.
+## Juegos incluidos
+1. **Puntos y Cajas (Timbiriche con iniciales):** Toca entre dos puntos para trazar líneas, cierra cuadrados para estampar tu inicial y repite turno (`3×3`, `4×4`, `5×5`, 2 jugadores o vs. Robot).
+2. **Ahorcado Infantil (Robot con Globos):** Categorías en español para niños con pistas opcionales + modo **Palabra Secreta** para escribir una palabra oculta y pasar el celular.
+3. **3 en Línea (Clásico + Modo Infinito):** Incluye la variante sin empates donde cada jugador mantiene máximo 3 fichas activas en el tablero (2 jugadores o vs. Robot).
+4. **Laberintos (+ PDF Tamaño Carta):** Resuelve deslizando el dedo con cámara `Lupa 2×` o descarga el PDF vectorial en Tamaño Carta (`8.5" × 11"`) listo para imprimir.

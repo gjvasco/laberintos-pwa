@@ -7,12 +7,24 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Laberintos" />
-  <title>Laberintos v2 — PWA Móvil + PDF Carta</title>
+  <meta name="apple-mobile-web-app-title" content="Juegos Viaje" />
+  <title>Juegos de Viaje — Hub Familiar</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <style>
+    :root {
+      --bg-deep: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-elevated: #273549;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --p1-color: #38bdf8;
+      --p2-color: #10b981;
+      --robot-color: #f59e0b;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -21,197 +33,702 @@
     }
 
     html, body {
-      height: 100%;
-      background-color: #0f172a;
-      color: #f8fafc;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overscroll-behavior: none;
+      overscroll-behavior-y: none;
     }
 
-    .pwa-app {
+    button, input {
+      font-family: inherit;
+    }
+
+    .app-root {
       min-height: 100dvh;
+      max-width: 680px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      max-width: 1120px;
-      margin: 0 auto;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* Barra superior tipo App Móvil */
-    .top-bar {
+    /* Barra superior global */
+    .navbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      background-color: rgba(15, 23, 42, 0.94);
-      border-bottom: 1px solid #1e293b;
+      padding: 12px 14px;
+      background-color: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
       gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .brand-compact {
+    .nav-left {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
     }
 
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+    .back-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .back-btn.visible {
+      display: inline-flex;
+    }
+
+    .back-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hub-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #38bdf8, #10b981);
       color: #082f49;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
       flex-shrink: 0;
     }
 
-    .brand-text h1 {
-      font-size: 0.98rem;
-      font-weight: 700;
+    .nav-title-wrap h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
       line-height: 1.15;
-      white-space: nowrap;
     }
 
-    .stats-inline {
-      font-size: 0.75rem;
-      color: #94a3b8;
-      font-variant-numeric: tabular-nums;
-      display: flex;
-      gap: 8px;
-      align-items: center;
+    .nav-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
     }
 
-    .stats-inline strong {
-      color: #38bdf8;
-      font-weight: 600;
-    }
-
-    .top-actions {
+    .nav-right {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
 
-    .chip-btn {
+    .pill-btn {
       appearance: none;
-      border: 1px solid #334155;
-      background-color: #1e293b;
-      color: #f8fafc;
-      font-size: 0.78rem;
-      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 10px;
       padding: 7px 11px;
-      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .chip-btn:hover {
-      background-color: #334155;
+    .pill-btn:hover {
+      background-color: var(--bg-elevated);
     }
 
-    .chip-btn.accent {
+    .pill-btn.accent {
       background: linear-gradient(135deg, #38bdf8, #0284c7);
       color: #082f49;
       border-color: transparent;
-      font-weight: 700;
     }
 
-    .chip-btn.install-btn {
+    .pill-btn.install-only {
       display: none;
       border-color: #10b981;
       color: #34d399;
     }
 
-    .chip-btn.install-btn.visible {
+    .pill-btn.install-only.visible {
       display: inline-flex;
     }
 
-    /* Selector segmentado de dificultad */
-    .controls-strip {
+    /* Vistas / Pantallas */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 14px;
+      gap: 14px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* --- HUB PRINCIPAL --- */
+    .players-banner {
+      background: linear-gradient(145deg, #1e293b, #172033);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .players-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .players-top span {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .players-scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .p-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background-color: rgba(15, 23, 42, 0.6);
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      min-width: 0;
+    }
+
+    .p-chip.p1 { border-color: rgba(56, 189, 248, 0.45); }
+    .p-chip.p2 { border-color: rgba(16, 185, 129, 0.45); }
+
+    .p-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #082f49;
+      flex-shrink: 0;
+    }
+
+    .p-chip.p1 .p-avatar { background-color: var(--p1-color); }
+    .p-chip.p2 .p-avatar { background-color: var(--p2-color); }
+
+    .p-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .p-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-wins {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vs-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Cuadrícula de tarjetas de juegos */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 420px) {
+      .games-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-card {
+      appearance: none;
+      text-align: left;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .game-card:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .game-card:active {
+      transform: scale(0.985);
+    }
+
+    .game-card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 14px;
-      background-color: #152033;
-      border-bottom: 1px solid #1e293b;
+    }
+
+    .game-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+
+    .icon-dots { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .icon-hangman { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .icon-ttt { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .icon-maze { background: rgba(167, 139, 250, 0.18); border: 1px solid rgba(167, 139, 250, 0.4); }
+
+    .game-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: rgba(15, 23, 42, 0.65);
+      color: #cbd5e1;
+    }
+
+    .game-card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .game-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    /* Controles comunes dentro de los juegos */
+    .toolbar-row {
+      display: flex;
       flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .segmented-diff {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background-color: #0f172a;
+    .seg-group {
+      display: flex;
+      background-color: #0b1120;
       padding: 3px;
-      border-radius: 10px;
-      border: 1px solid #273549;
+      border-radius: 11px;
+      border: 1px solid var(--border);
       flex: 1;
-      min-width: 230px;
+      min-width: 150px;
     }
 
-    .seg-btn {
+    .seg-item {
+      flex: 1;
       appearance: none;
       border: none;
       background: transparent;
-      color: #94a3b8;
-      padding: 8px 6px;
-      border-radius: 7px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      color: var(--text-muted);
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
       text-align: center;
     }
 
-    .seg-btn span {
-      font-size: 0.7rem;
-      opacity: 0.8;
-      margin-left: 3px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .seg-btn.active {
-      background-color: #1e293b;
+    .seg-item.active {
+      background-color: var(--bg-surface);
       color: #38bdf8;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     }
 
-    .hint-text {
+    /* Barra de turno en vivo */
+    .turn-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 12px;
+    }
+
+    .turn-player {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      opacity: 0.55;
+      transition: opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      min-width: 0;
+    }
+
+    .turn-player.active-turn {
+      opacity: 1;
+      background-color: rgba(56, 189, 248, 0.13);
+      box-shadow: inset 0 0 0 1.5px #38bdf8;
+    }
+
+    .turn-player.p2-side.active-turn {
+      background-color: rgba(16, 185, 129, 0.14);
+      box-shadow: inset 0 0 0 1.5px #10b981;
+    }
+
+    .turn-player.robot-side.active-turn {
+      background-color: rgba(245, 158, 11, 0.15);
+      box-shadow: inset 0 0 0 1.5px #f59e0b;
+    }
+
+    .mini-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.88rem;
+      color: #082f49;
+      flex-shrink: 0;
+    }
+
+    .turn-info {
+      min-width: 0;
+    }
+
+    .turn-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .turn-score {
+      font-size: 0.95rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .turn-status-msg {
       font-size: 0.76rem;
-      color: #94a3b8;
+      font-weight: 700;
+      color: #cbd5e1;
       text-align: center;
+      padding: 0 4px;
+    }
+
+    /* Tarjeta de resultado / victoria reutilizable */
+    .result-card {
+      display: none;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1.5px solid #10b981;
+      border-radius: 14px;
+      padding: 12px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .result-card.visible {
+      display: flex;
+    }
+
+    .result-card.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: #f59e0b;
+    }
+
+    .result-text h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .result-text p {
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    /* --- JUEGO 1: PUNTOS Y CAJAS --- */
+    .dots-board-wrap {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      background-color: #162133;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #dots-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .edge-hit {
+      cursor: pointer;
+      fill: transparent;
+    }
+
+    /* --- JUEGO 2: AHORCADO INFANTIL --- */
+    .hangman-stage {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #hangman-svg {
+      width: 100%;
+      max-width: 270px;
+      height: auto;
+      display: block;
+    }
+
+    .word-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 2px;
+    }
+
+    .letter-slot {
+      width: 31px;
+      height: 40px;
+      border-bottom: 3px solid #64748b;
+      background-color: rgba(15, 23, 42, 0.55);
+      border-radius: 7px 7px 2px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .letter-slot.revealed {
+      border-bottom-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .letter-slot.missed-reveal {
+      border-bottom-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    .letter-slot.space-slot {
+      width: 14px;
+      background: transparent;
+      border-bottom: none;
+    }
+
+    .clue-box {
+      font-size: 0.82rem;
+      color: #fde68a;
+      background-color: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 7px 12px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+    }
+
+    .clue-box.visible {
+      display: block;
+    }
+
+    .secret-panel {
+      display: none;
+      background-color: var(--bg-surface);
+      border: 1.5px solid #38bdf8;
+      border-radius: 14px;
+      padding: 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .secret-panel.visible {
+      display: flex;
+    }
+
+    .input-field {
+      width: 100%;
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    .kb-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 5px;
       width: 100%;
     }
 
-    /* Área central interactiva del laberinto */
-    .board-stage {
-      flex: 1;
+    .kb-key {
+      appearance: none;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 9px;
+      height: 42px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.06s ease, background-color 0.12s ease;
+    }
+
+    .kb-key:active {
+      transform: scale(0.94);
+    }
+
+    .kb-key.hit {
+      background-color: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+      color: #34d399;
+    }
+
+    .kb-key.miss {
+      background-color: rgba(15, 23, 42, 0.5);
+      border-color: #1e293b;
+      color: #475569;
+    }
+
+    /* --- JUEGO 3: 3 EN LÍNEA --- */
+    .ttt-rule-note {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      background-color: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 7px 11px;
+      text-align: center;
+    }
+
+    .ttt-board {
+      width: 100%;
+      max-width: 350px;
+      margin: 4px auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .ttt-cell {
+      appearance: none;
+      aspect-ratio: 1 / 1;
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px 12px;
+      font-size: 2.5rem;
+      font-weight: 900;
       position: relative;
-      min-height: 0;
+      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .paper-sheet {
+    .ttt-cell:active {
+      transform: scale(0.96);
+    }
+
+    .ttt-cell.win-cell {
+      background-color: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+    }
+
+    @keyframes blinkOldest {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 0.3; }
+    }
+
+    .ttt-cell.oldest-piece span {
+      animation: blinkOldest 1.1s infinite ease-in-out;
+    }
+
+    .oldest-tag {
+      position: absolute;
+      bottom: 5px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fbbf24;
+    }
+
+    /* --- JUEGO 4: LABERINTOS --- */
+    .maze-paper {
       display: block;
       width: 100%;
-      max-width: 500px;
+      max-width: 470px;
       margin: 0 auto;
       background-color: #ffffff;
       border-radius: 8px;
-      box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6);
       overflow: hidden;
-      position: relative;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -223,12 +740,9 @@
       height: auto;
       background-color: #ffffff;
       touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
       cursor: crosshair;
     }
 
-    /* Pulso suave en la punta del camino */
     @keyframes pulseTip {
       0%, 100% { transform: scale(1); opacity: 0.35; }
       50% { transform: scale(1.55); opacity: 0.12; }
@@ -240,104 +754,64 @@
       animation: pulseTip 1.5s infinite ease-in-out;
     }
 
-    /* Banner de victoria */
-    .win-banner {
-      display: none;
-      position: absolute;
-      inset: auto 16px 18px 16px;
-      max-width: 460px;
-      margin: 0 auto;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1.5px solid #10b981;
-      border-radius: 14px;
-      padding: 14px 16px;
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6);
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 10;
-    }
-
-    .win-banner.visible {
-      display: flex;
-    }
-
-    .win-info h2 {
-      font-size: 0.98rem;
-      color: #34d399;
-      margin-bottom: 2px;
-    }
-
-    .win-info p {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Barra inferior ergonómica para el pulgar en móvil */
-    .bottom-dock {
+    .maze-actions {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      padding: 10px 14px 12px;
-      background-color: rgba(15, 23, 42, 0.96);
-      border-top: 1px solid #1e293b;
     }
 
-    .dock-btn {
-      appearance: none;
-      border: 1px solid #334155;
-      background-color: #1e293b;
-      color: #f8fafc;
-      border-radius: 11px;
-      padding: 11px 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
+    /* Modal para personalizar nombres e iniciales */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.78);
+      z-index: 50;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      padding: 16px;
     }
 
-    .dock-btn:active {
-      transform: scale(0.98);
+    .modal-backdrop.visible {
+      display: flex;
     }
 
-    .dock-btn:hover {
-      background-color: #273549;
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .dock-btn.active-toggle {
-      border-color: #38bdf8;
-      background-color: rgba(56, 189, 248, 0.16);
-      color: #38bdf8;
+    .modal-card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
     }
 
-    .dock-btn.primary-action {
-      background-color: #273549;
-      border-color: #475569;
+    .player-form-row {
+      display: grid;
+      grid-template-columns: 1fr 74px;
+      gap: 8px;
     }
 
-    /* En pantallas de escritorio, centrar con barra de controles cómoda */
-    @media (min-width: 768px) {
-      .controls-strip {
-        flex-wrap: nowrap;
-      }
+    .field-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+      font-weight: 600;
+    }
 
-      .hint-text {
-        width: auto;
-        text-align: right;
-      }
-
-      .bottom-dock {
-        max-width: 528px;
-        width: 100%;
-        margin: 0 auto 12px;
-        border: 1px solid #1e293b;
-        border-radius: 14px;
-      }
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
     }
 
     @media print {
@@ -345,215 +819,1429 @@
         size: letter portrait;
         margin: 0;
       }
-
-      body {
-        background: #ffffff;
-      }
-
-      .top-bar,
-      .controls-strip,
-      .bottom-dock,
-      .win-banner {
-        display: none !important;
-      }
-
-      .pwa-app,
-      .board-stage {
-        display: block;
-        padding: 0;
-        margin: 0;
-      }
-
-      .paper-sheet {
-        width: 8.5in;
-        max-width: none;
-        height: 11in;
-        box-shadow: none;
-        border-radius: 0;
-      }
-
-      #maze-svg {
-        width: 8.5in;
-        height: 11in;
-      }
+      body { background: #ffffff; }
+      .navbar, .toolbar-row, .maze-actions, .result-card { display: none !important; }
+      .app-root, .screen.active { display: block; padding: 0; margin: 0; max-width: none; }
+      .maze-paper { width: 8.5in; max-width: none; height: 11in; box-shadow: none; border-radius: 0; }
+      #maze-svg { width: 8.5in; height: 11in; }
     }
   </style>
 </head>
 <body>
-  <div class="pwa-app">
-    <header class="top-bar">
-      <div class="brand-compact">
-        <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
-            <rect x="3" y="3" width="18" height="18" />
-            <path d="M3 9h12v6H9v-3M15 3v3M9 21v-3" />
-          </svg>
+  <div class="app-root">
+    <!-- Barra de navegación superior -->
+    <header class="navbar">
+      <div class="nav-left">
+        <button type="button" id="btn-back-hub" class="back-btn">
+          ← Inicio
+        </button>
+        <div id="hub-brand-icon" class="hub-logo" aria-hidden="true">★</div>
+        <div class="nav-title-wrap">
+          <h1 id="nav-title">Juegos de Viaje</h1>
+          <p id="nav-subtitle" class="nav-subtitle">Hub familiar sin internet</p>
         </div>
-        <div class="brand-text">
-          <h1>Laberintos v2</h1>
-          <div class="stats-inline">
-            <span id="timer-label">00:00</span>
-            <span>·</span>
-            <span><strong id="steps-label">0</strong> pasos</span>
+      </div>
+
+      <div class="nav-right">
+        <button type="button" id="btn-install" class="pill-btn install-only">Instalar</button>
+        <button type="button" id="btn-maze-pdf" class="pill-btn accent" style="display:none;">PDF Carta</button>
+      </div>
+    </header>
+
+    <!-- PANTALLA 0: HUB PRINCIPAL -->
+    <main id="screen-hub" class="screen active">
+      <section class="players-banner" aria-label="Marcador familiar">
+        <div class="players-top">
+          <span>Jugadores y victorias</span>
+          <button type="button" id="btn-edit-players" class="pill-btn">Editar nombres / iniciales</button>
+        </div>
+
+        <div class="players-scoreboard">
+          <div class="p-chip p1">
+            <div id="hub-p1-init" class="p-avatar">P</div>
+            <div class="p-meta">
+              <div id="hub-p1-name" class="p-name">Papá</div>
+              <div class="p-wins"><span id="hub-p1-wins">0</span> victorias</div>
+            </div>
+          </div>
+
+          <div class="vs-badge">VS</div>
+
+          <div class="p-chip p2">
+            <div id="hub-p2-init" class="p-avatar">H</div>
+            <div class="p-meta">
+              <div id="hub-p2-name" class="p-name">Hijo</div>
+              <div class="p-wins"><span id="hub-p2-wins">0</span> victorias</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="games-grid" aria-label="Catálogo de juegos">
+        <button type="button" class="game-card" data-open-game="dots">
+          <div class="game-card-header">
+            <div class="game-icon icon-dots" aria-hidden="true">⊞</div>
+            <span class="game-tag">2 Jug. o Robot</span>
+          </div>
+          <div>
+            <h2>Puntos y Cajas</h2>
+            <p>Dibuja líneas en la cuadrícula, cierra cuadrados con tu inicial y repite turno.</p>
+          </div>
+        </button>
+
+        <button type="button" class="game-card" data-open-game="hangman">
+          <div class="game-card-header">
+            <div class="game-icon icon-hangman" aria-hidden="true">🎈</div>
+            <span class="game-tag">Temas + Secreta</span>
+          </div>
+          <div>
+            <h2>Ahorcado Infantil</h2>
+            <p>Salva los 6 globos del robot adivinando palabras o escribe una palabra secreta.</p>
+          </div>
+        </button>
+
+        <button type="button" class="game-card" data-open-game="ttt">
+          <div class="game-card-header">
+            <div class="game-icon icon-ttt" aria-hidden="true">✕</div>
+            <span class="game-tag">Clásico + Infinito</span>
+          </div>
+          <div>
+            <h2>3 en Línea</h2>
+            <p>Juega el clásico o el modo Infinito de 3 fichas donde nunca hay empates.</p>
+          </div>
+        </button>
+
+        <button type="button" class="game-card" data-open-game="maze">
+          <div class="game-card-header">
+            <div class="game-icon icon-maze" aria-hidden="true">🌀</div>
+            <span class="game-tag">Táctil + PDF</span>
+          </div>
+          <div>
+            <h2>Laberintos</h2>
+            <p>Traza el camino con tu dedo usando la Lupa 2× o descarga el PDF Tamaño Carta.</p>
+          </div>
+        </button>
+      </section>
+    </main>
+
+    <!-- PANTALLA 1: PUNTOS Y CAJAS (TIMBIRICHE CON INICIALES) -->
+    <section id="screen-dots" class="screen">
+      <div class="toolbar-row">
+        <div class="seg-group" id="dots-size-group">
+          <button type="button" class="seg-item active" data-dots-size="3">3×3 Rápido</button>
+          <button type="button" class="seg-item" data-dots-size="4">4×4 Normal</button>
+          <button type="button" class="seg-item" data-dots-size="5">5×5 Largo</button>
+        </div>
+        <div class="seg-group" id="dots-mode-group">
+          <button type="button" class="seg-item active" data-dots-mode="2p">2 Jugadores</button>
+          <button type="button" class="seg-item" data-dots-mode="cpu">vs Robot</button>
+        </div>
+      </div>
+
+      <div class="turn-bar">
+        <div id="dots-turn-p1" class="turn-player active-turn">
+          <div id="dots-p1-badge" class="mini-badge" style="background:#38bdf8;">P</div>
+          <div class="turn-info">
+            <div id="dots-p1-name" class="turn-name">Papá</div>
+            <div id="dots-p1-score" class="turn-score">0</div>
+          </div>
+        </div>
+
+        <div id="dots-status-msg" class="turn-status-msg">Tu turno</div>
+
+        <div id="dots-turn-p2" class="turn-player p2-side">
+          <div id="dots-p2-badge" class="mini-badge" style="background:#10b981;">H</div>
+          <div class="turn-info">
+            <div id="dots-p2-name" class="turn-name">Hijo</div>
+            <div id="dots-p2-score" class="turn-score">0</div>
           </div>
         </div>
       </div>
 
-      <div class="top-actions">
-        <button type="button" id="btn-install" class="chip-btn install-btn" title="Instalar aplicación en el celular">
-          Instalar
-        </button>
-        <button type="button" id="btn-pdf" class="chip-btn accent" title="Descargar PDF en Tamaño Carta listo para imprimir">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          PDF Carta
-        </button>
+      <div id="dots-result" class="result-card">
+        <div class="result-text">
+          <h3 id="dots-result-title">¡Partida terminada!</h3>
+          <p id="dots-result-sub">Marcador final</p>
+        </div>
+        <button type="button" id="btn-dots-restart" class="pill-btn accent">Otra partida</button>
       </div>
-    </header>
 
-    <section class="controls-strip" aria-label="Selector de dificultad">
-      <div class="segmented-diff" role="radiogroup" aria-label="Nivel de dificultad">
-        <button type="button" class="seg-btn" data-difficulty="bajo" role="radio" aria-checked="false">
-          Bajo <span>16×20</span>
-        </button>
-        <button type="button" class="seg-btn active" data-difficulty="medio" role="radio" aria-checked="true">
-          Medio <span>26×33</span>
-        </button>
-        <button type="button" class="seg-btn" data-difficulty="alto" role="radio" aria-checked="false">
-          Alto <span>40×50</span>
-        </button>
+      <div class="dots-board-wrap">
+        <svg id="dots-svg" viewBox="0 0 360 360" width="360" height="360" role="application" aria-label="Tablero de Puntos y Cajas"></svg>
       </div>
-      <p class="hint-text">Desliza tu dedo desde el punto azul hasta la meta (retrocede para borrar)</p>
     </section>
 
-    <main class="board-stage">
-      <div id="paper-sheet" class="paper-sheet">
-        <svg
-          id="maze-svg"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 612 792"
-          width="612"
-          height="792"
-          role="application"
-          aria-label="Tablero interactivo del laberinto"
-        >
+    <!-- PANTALLA 2: AHORCADO INFANTIL (ROBOT CON GLOBOS) -->
+    <section id="screen-hangman" class="screen">
+      <div class="toolbar-row">
+        <div class="seg-group" id="hm-cat-group">
+          <button type="button" class="seg-item active" data-hm-cat="animales">Animales</button>
+          <button type="button" class="seg-item" data-hm-cat="espacio">Dinos/Espacio</button>
+          <button type="button" class="seg-item" data-hm-cat="comida">Comida</button>
+          <button type="button" class="seg-item" data-hm-cat="aventura">Aventura</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <button type="button" id="btn-hm-hint" class="pill-btn">Ver pista 💡</button>
+        <button type="button" id="btn-hm-secret" class="pill-btn">Escribir palabra secreta 🤫</button>
+        <button type="button" id="btn-hm-new" class="pill-btn accent">Nueva palabra</button>
+      </div>
+
+      <!-- Panel para que Papá o Hijo escriba una palabra secreta -->
+      <div id="hm-secret-panel" class="secret-panel">
+        <div style="font-size:0.85rem; font-weight:700; color:#38bdf8;">
+          Modo Palabra Secreta (escríbela sin que el otro mire):
+        </div>
+        <input type="password" id="hm-secret-word" class="input-field" maxlength="18" placeholder="Escribe la palabra secreta (ej. DINOSAURIO)" autocomplete="off" />
+        <input type="text" id="hm-secret-clue" class="input-field" maxlength="60" placeholder="Pista opcional (ej. Lo vimos hoy en el parque)" autocomplete="off" />
+        <div class="toolbar-row">
+          <button type="button" id="btn-hm-toggle-eye" class="pill-btn">Mostrar/Ocultar letras</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btn-hm-secret-cancel" class="pill-btn">Cancelar</button>
+            <button type="button" id="btn-hm-secret-start" class="pill-btn accent">¡Empezar!</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="hm-result" class="result-card">
+        <div class="result-text">
+          <h3 id="hm-result-title">¡Muy bien!</h3>
+          <p id="hm-result-sub"></p>
+        </div>
+        <button type="button" id="btn-hm-again" class="pill-btn accent">Siguiente</button>
+      </div>
+
+      <div class="hangman-stage">
+        <svg id="hangman-svg" viewBox="0 0 260 175" width="260" height="175" aria-label="Robot con 6 globos">
+          <!-- Nubes de fondo -->
+          <ellipse cx="45" cy="156" rx="34" ry="10" fill="#1e293b" />
+          <ellipse cx="215" cy="156" rx="34" ry="10" fill="#1e293b" />
+          <!-- Cuerdas y 6 Globos -->
+          <g id="hm-balloon-0">
+            <line x1="130" y1="96" x2="66" y2="45" stroke="#94a3b8" stroke-width="1.5" />
+            <ellipse cx="64" cy="34" rx="15" ry="19" fill="#ef4444" />
+          </g>
+          <g id="hm-balloon-1">
+            <line x1="130" y1="96" x2="92" y2="38" stroke="#94a3b8" stroke-width="1.5" />
+            <ellipse cx="91" cy="26" rx="15" ry="19" fill="#f59e0b" />
+          </g>
+          <g id="hm-balloon-2">
+            <line x1="130" y1="96" x2="118" y2="34" stroke="#94a3b8" stroke-width="1.5" />
+            <ellipse cx="118" cy="22" rx="15" ry="19" fill="#eab308" />
+          </g>
+          <g id="hm-balloon-3">
+            <line x1="130" y1="96" x2="144" y2="34" stroke="#94a3b8" stroke-width="1.5" />
+            <ellipse cx="144" cy="22" rx="15" ry="19" fill="#10b981" />
+          </g>
+          <g id="hm-balloon-4">
+            <line x1="130" y1="96" x2="170" y2="38" stroke="#94a3b8" stroke-width="1.5" />
+            <ellipse cx="171" cy="26" rx="15" ry="19" fill="#38bdf8" />
+          </g>
+          <g id="hm-balloon-5">
+            <line x1="130" y1="96" x2="195" y2="45" stroke="#94a3b8" stroke-width="1.5" />
+            <ellipse cx="197" cy="34" rx="15" ry="19" fill="#a855f7" />
+          </g>
+
+          <!-- Robot simpático -->
+          <g id="hm-robot">
+            <line x1="130" y1="84" x2="130" y2="95" stroke="#38bdf8" stroke-width="3" />
+            <circle cx="130" cy="82" r="4" fill="#38bdf8" />
+            <rect x="106" y="95" width="48" height="38" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="2" />
+            <circle cx="120" cy="110" r="4.2" fill="#0f172a" />
+            <circle cx="140" cy="110" r="4.2" fill="#0f172a" />
+            <path id="hm-mouth" d="M120 122 Q130 129 140 122" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" />
+            <rect x="113" y="135" width="34" height="24" rx="7" fill="#38bdf8" />
+          </g>
+        </svg>
+
+        <div style="font-size:0.78rem; color:#94a3b8; font-weight:700;">
+          Globos restantes: <strong id="hm-lives-count" style="color:#38bdf8;">6</strong> de 6
+        </div>
+
+        <div id="hm-clue-box" class="clue-box"></div>
+        <div id="hm-word-slots" class="word-slots"></div>
+      </div>
+
+      <div id="hm-keyboard" class="kb-grid" aria-label="Teclado de letras"></div>
+    </section>
+
+    <!-- PANTALLA 3: 3 EN LÍNEA (CLÁSICO + INFINITO) -->
+    <section id="screen-ttt" class="screen">
+      <div class="toolbar-row">
+        <div class="seg-group" id="ttt-variant-group">
+          <button type="button" class="seg-item active" data-ttt-variant="infinite">Infinito ⚡ (Sin empate)</button>
+          <button type="button" class="seg-item" data-ttt-variant="classic">Clásico</button>
+        </div>
+        <div class="seg-group" id="ttt-mode-group">
+          <button type="button" class="seg-item active" data-ttt-mode="2p">2 Jugadores</button>
+          <button type="button" class="seg-item" data-ttt-mode="cpu">vs Robot</button>
+        </div>
+      </div>
+
+      <div id="ttt-rule-note" class="ttt-rule-note">
+        Modo Infinito: cada uno tiene máximo 3 fichas. Al poner la 4.ª, desaparece la que parpadea.
+      </div>
+
+      <div class="turn-bar">
+        <div id="ttt-turn-p1" class="turn-player active-turn">
+          <div id="ttt-p1-badge" class="mini-badge" style="background:#38bdf8;">✕</div>
+          <div class="turn-info">
+            <div id="ttt-p1-name" class="turn-name">Papá (✕)</div>
+          </div>
+        </div>
+
+        <div id="ttt-status-msg" class="turn-status-msg">En juego</div>
+
+        <div id="ttt-turn-p2" class="turn-player p2-side">
+          <div id="ttt-p2-badge" class="mini-badge" style="background:#10b981;">◯</div>
+          <div class="turn-info">
+            <div id="ttt-p2-name" class="turn-name">Hijo (◯)</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ttt-result" class="result-card">
+        <div class="result-text">
+          <h3 id="ttt-result-title">¡3 en Línea!</h3>
+          <p id="ttt-result-sub"></p>
+        </div>
+        <button type="button" id="btn-ttt-restart" class="pill-btn accent">Otra ronda</button>
+      </div>
+
+      <div id="ttt-board" class="ttt-board" role="grid" aria-label="Tablero 3 en línea"></div>
+    </section>
+
+    <!-- PANTALLA 4: LABERINTOS (+ PDF TAMAÑO CARTA) -->
+    <section id="screen-maze" class="screen">
+      <div class="toolbar-row">
+        <div class="seg-group" id="maze-diff-group">
+          <button type="button" class="seg-item" data-maze-diff="bajo">Bajo 16×20</button>
+          <button type="button" class="seg-item active" data-maze-diff="medio">Medio 26×33</button>
+          <button type="button" class="seg-item" data-maze-diff="alto">Alto 40×50</button>
+        </div>
+        <div style="font-size:0.8rem; color:#94a3b8; font-variant-numeric:tabular-nums; font-weight:700;">
+          ⏱ <span id="maze-timer">00:00</span> · <strong id="maze-steps" style="color:#38bdf8;">0</strong> pasos
+        </div>
+      </div>
+
+      <div id="maze-result" class="result-card">
+        <div class="result-text">
+          <h3>¡Laberinto completado!</h3>
+          <p id="maze-result-sub"></p>
+        </div>
+        <button type="button" id="btn-maze-win-next" class="pill-btn accent">Otro nuevo</button>
+      </div>
+
+      <div class="maze-paper">
+        <svg id="maze-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792" width="612" height="792">
           <rect x="0" y="0" width="612" height="792" fill="#ffffff" />
+          <text id="svg-title" x="42" y="44" fill="#0f172a" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">LABERINTO</text>
+          <text id="svg-meta" x="570" y="44" fill="#475569" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="end">Nivel: Medio</text>
+          <line id="svg-divider" x1="42" y1="52" x2="570" y2="52" stroke="#cbd5e1" stroke-width="0.6" />
 
-          <text id="svg-title" x="44" y="44" fill="#0f172a" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">LABERINTO</text>
-          <text id="svg-meta" x="568" y="44" fill="#475569" font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="end">Nivel: Medio</text>
-          <line id="svg-divider" x1="44" y1="52" x2="568" y2="52" stroke="#cbd5e1" stroke-width="0.6" />
-
-          <!-- Indicador de Entrada -->
           <text id="svg-entry-label" x="52" y="63" fill="#0284c7" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="700" text-anchor="middle">ENTRADA</text>
           <line id="svg-entry-shaft" x1="52" y1="67" x2="52" y2="78" stroke="#0284c7" stroke-width="1.5" />
           <polygon id="svg-entry-head" points="52,80 49,75.5 55,75.5" fill="#0284c7" />
 
-          <!-- Marcador de celda meta (Salida) -->
           <rect id="svg-goal-cell" x="540" y="720" width="16" height="16" rx="3" fill="#dcfce7" />
 
-          <!-- Trazo interactivo del jugador -->
           <path id="svg-user-path" d="" fill="none" stroke="#0ea5e9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
           <circle id="svg-tip-halo" class="tip-halo" cx="52" cy="92" r="10" fill="#0ea5e9" />
           <circle id="svg-tip-dot" cx="52" cy="92" r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.5" />
 
-          <!-- Paredes del laberinto -->
-          <path id="svg-walls" d="" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-linecap="square" />
+          <path id="svg-walls" d="" fill="none" stroke="#0f172a" stroke-width="1.55" stroke-linecap="square" />
 
-          <!-- Indicador de Salida -->
           <line id="svg-exit-shaft" x1="560" y1="741" x2="560" y2="752" stroke="#059669" stroke-width="1.5" />
           <polygon id="svg-exit-head" points="560,754 557,749.5 563,749.5" fill="#059669" />
           <text id="svg-exit-label" x="560" y="766" fill="#059669" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="700" text-anchor="middle">SALIDA</text>
         </svg>
       </div>
 
-      <div id="win-banner" class="win-banner" role="status" aria-live="polite">
-        <div class="win-info">
-          <h2>¡Laberinto resuelto!</h2>
-          <p id="win-stats-text">Completado en 00:00 con 0 pasos</p>
-        </div>
-        <button type="button" id="btn-win-next" class="chip-btn accent">Otro nuevo</button>
+      <div class="maze-actions">
+        <button type="button" id="btn-maze-clear" class="pill-btn" style="justify-content:center; padding:11px 6px;">Borrar trazo</button>
+        <button type="button" id="btn-maze-zoom" class="pill-btn" style="justify-content:center; padding:11px 6px;">Lupa 2×</button>
+        <button type="button" id="btn-maze-new" class="pill-btn accent" style="justify-content:center; padding:11px 6px;">Nuevo</button>
       </div>
-    </main>
+    </section>
+  </div>
 
-    <footer class="bottom-dock">
-      <button type="button" id="btn-clear-path" class="dock-btn" title="Reiniciar el camino marcado desde la entrada">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 6h18" />
-          <path d="M8 6V4h8v2" />
-          <path d="M19 6l-1 14H6L5 6" />
-        </svg>
-        Borrar trazo
-      </button>
+  <!-- Modal para personalizar Nombres e Iniciales -->
+  <div id="players-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-players-title">
+    <div class="modal-card">
+      <h2 id="modal-players-title">Personalizar Jugadores</h2>
 
-      <button type="button" id="btn-zoom" class="dock-btn" aria-pressed="false" title="Acercar cámara siguiendo tu trazo (ideal para nivel Alto)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          <line x1="11" y1="8" x2="11" y2="14" />
-          <line x1="8" y1="11" x2="14" y2="11" />
-        </svg>
-        Lupa 2×
-      </button>
+      <div class="player-form-row">
+        <div>
+          <label class="field-label" for="inp-p1-name">Nombre Jugador 1 (Azul)</label>
+          <input id="inp-p1-name" type="text" class="input-field" maxlength="14" value="Papá" />
+        </div>
+        <div>
+          <label class="field-label" for="inp-p1-init">Inicial</label>
+          <input id="inp-p1-init" type="text" class="input-field" maxlength="2" value="P" style="text-align:center; font-weight:800; text-transform:uppercase;" />
+        </div>
+      </div>
 
-      <button type="button" id="btn-new-maze" class="dock-btn primary-action" title="Generar un nuevo laberinto">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 2v6h-6" />
-          <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-          <path d="M3 22v-6h6" />
-          <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-        </svg>
-        Nuevo
-      </button>
-    </footer>
+      <div class="player-form-row">
+        <div>
+          <label class="field-label" for="inp-p2-name">Nombre Jugador 2 (Verde)</label>
+          <input id="inp-p2-name" type="text" class="input-field" maxlength="14" value="Hijo" />
+        </div>
+        <div>
+          <label class="field-label" for="inp-p2-init">Inicial</label>
+          <input id="inp-p2-init" type="text" class="input-field" maxlength="2" value="H" style="text-align:center; font-weight:800; text-transform:uppercase;" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-reset-trophies" class="pill-btn">Reiniciar victorias</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btn-modal-cancel" class="pill-btn">Cerrar</button>
+          <button type="button" id="btn-modal-save" class="pill-btn accent">Guardar</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     (function () {
-      const PAGE_WIDTH_PT = 612;
-      const PAGE_HEIGHT_PT = 792;
+      const STORAGE_KEY = "juegos_viaje_profiles_v1";
 
-      const TOP = 1;
-      const RIGHT = 2;
-      const BOTTOM = 4;
-      const LEFT = 8;
-
-      // Dimensiones calibradas tanto para tocar cómodo en celular como para imprimir en hoja Carta (proporción 4:5)
-      const DIFFICULTY_CONFIG = {
-        bajo: {
-          key: "bajo",
-          label: "Bajo",
-          cols: 16,
-          rows: 20,
-          wallWidthPt: 2.2,
-          reachSteps: 6
-        },
-        medio: {
-          key: "medio",
-          label: "Medio",
-          cols: 26,
-          rows: 33,
-          wallWidthPt: 1.55,
-          reachSteps: 8
-        },
-        alto: {
-          key: "alto",
-          label: "Alto",
-          cols: 40,
-          rows: 50,
-          wallWidthPt: 1.1,
-          reachSteps: 10
-        }
+      const profiles = {
+        p1: { name: "Papá", initial: "P", wins: 0, color: "#38bdf8" },
+        p2: { name: "Hijo", initial: "H", wins: 0, color: "#10b981" },
+        robot: { name: "Robot", initial: "R", color: "#f59e0b" }
       };
 
-      const state = {
+      function loadProfiles() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.p1 && parsed.p2) {
+            profiles.p1.name = String(parsed.p1.name || "Papá").slice(0, 14);
+            profiles.p1.initial = String(parsed.p1.initial || "P").toUpperCase().slice(0, 2);
+            profiles.p1.wins = Number(parsed.p1.wins) || 0;
+            profiles.p2.name = String(parsed.p2.name || "Hijo").slice(0, 14);
+            profiles.p2.initial = String(parsed.p2.initial || "H").toUpperCase().slice(0, 2);
+            profiles.p2.wins = Number(parsed.p2.wins) || 0;
+          }
+        } catch (_) {}
+      }
+
+      function saveProfiles() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ p1: profiles.p1, p2: profiles.p2 }));
+        } catch (_) {}
+      }
+
+      function syncProfileLabels() {
+        const setTxt = function (id, txt) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+        setTxt("hub-p1-name", profiles.p1.name);
+        setTxt("hub-p1-init", profiles.p1.initial);
+        setTxt("hub-p1-wins", String(profiles.p1.wins));
+        setTxt("hub-p2-name", profiles.p2.name);
+        setTxt("hub-p2-init", profiles.p2.initial);
+        setTxt("hub-p2-wins", String(profiles.p2.wins));
+      }
+
+      function awardWin(playerNum, isVsCpu) {
+        if (playerNum === 1) {
+          profiles.p1.wins++;
+          saveProfiles();
+          syncProfileLabels();
+        } else if (playerNum === 2 && !isVsCpu) {
+          profiles.p2.wins++;
+          saveProfiles();
+          syncProfileLabels();
+        }
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          try { navigator.vibrate([30, 50, 70]); } catch (_) {}
+        }
+      }
+
+      // --- Navegación entre Hub y Juegos ---
+      let activeScreen = "hub";
+
+      const SCREEN_META = {
+        hub: { title: "Juegos de Viaje", sub: "Hub familiar sin internet" },
+        dots: { title: "Puntos y Cajas", sub: "Cierra cuadrados con tu inicial" },
+        hangman: { title: "Ahorcado Infantil", sub: "Salva los 6 globos del robot" },
+        ttt: { title: "3 en Línea", sub: "Clásico y Modo Infinito" },
+        maze: { title: "Laberintos", sub: "Traza con el dedo o descarga PDF" }
+      };
+
+      function openScreen(screenKey) {
+        activeScreen = screenKey;
+        const allKeys = ["hub", "dots", "hangman", "ttt", "maze"];
+        for (let i = 0; i < allKeys.length; i++) {
+          const k = allKeys[i];
+          const el = document.getElementById("screen-" + k);
+          if (el) el.classList.toggle("active", k === screenKey);
+        }
+
+        const backBtn = document.getElementById("btn-back-hub");
+        const hubLogo = document.getElementById("hub-brand-icon");
+        const pdfBtn = document.getElementById("btn-maze-pdf");
+
+        if (backBtn) backBtn.classList.toggle("visible", screenKey !== "hub");
+        if (hubLogo) hubLogo.style.display = screenKey === "hub" ? "flex" : "none";
+        if (pdfBtn) pdfBtn.style.display = screenKey === "maze" ? "inline-flex" : "none";
+
+        const meta = SCREEN_META[screenKey] || SCREEN_META.hub;
+        const tEl = document.getElementById("nav-title");
+        const sEl = document.getElementById("nav-subtitle");
+        if (tEl) tEl.textContent = meta.title;
+        if (sEl) sEl.textContent = meta.sub;
+
+        if (screenKey === "dots") renderDotsHeaderAndBoard();
+        if (screenKey === "ttt") refreshTttHeader();
+      }
+
+      document.getElementById("btn-back-hub").addEventListener("click", function () {
+        openScreen("hub");
+      });
+
+      const gameCards = document.querySelectorAll("[data-open-game]");
+      for (let i = 0; i < gameCards.length; i++) {
+        gameCards[i].addEventListener("click", function () {
+          openScreen(this.getAttribute("data-open-game"));
+        });
+      }
+
+      // Modal de jugadores
+      const modalEl = document.getElementById("players-modal");
+      const inpP1Name = document.getElementById("inp-p1-name");
+      const inpP1Init = document.getElementById("inp-p1-init");
+      const inpP2Name = document.getElementById("inp-p2-name");
+      const inpP2Init = document.getElementById("inp-p2-init");
+
+      inpP1Name.addEventListener("input", function () {
+        const clean = this.value.trim();
+        if (clean.length > 0) inpP1Init.value = clean[0].toUpperCase();
+      });
+      inpP2Name.addEventListener("input", function () {
+        const clean = this.value.trim();
+        if (clean.length > 0) inpP2Init.value = clean[0].toUpperCase();
+      });
+
+      document.getElementById("btn-edit-players").addEventListener("click", function () {
+        inpP1Name.value = profiles.p1.name;
+        inpP1Init.value = profiles.p1.initial;
+        inpP2Name.value = profiles.p2.name;
+        inpP2Init.value = profiles.p2.initial;
+        modalEl.classList.add("visible");
+      });
+
+      document.getElementById("btn-modal-cancel").addEventListener("click", function () {
+        modalEl.classList.remove("visible");
+      });
+
+      document.getElementById("btn-reset-trophies").addEventListener("click", function () {
+        profiles.p1.wins = 0;
+        profiles.p2.wins = 0;
+        saveProfiles();
+        syncProfileLabels();
+      });
+
+      document.getElementById("btn-modal-save").addEventListener("click", function () {
+        const n1 = inpP1Name.value.trim() || "Papá";
+        const i1 = (inpP1Init.value.trim() || n1[0] || "P").toUpperCase().slice(0, 2);
+        const n2 = inpP2Name.value.trim() || "Hijo";
+        const i2 = (inpP2Init.value.trim() || n2[0] || "H").toUpperCase().slice(0, 2);
+
+        profiles.p1.name = n1;
+        profiles.p1.initial = i1;
+        profiles.p2.name = n2;
+        profiles.p2.initial = i2;
+        saveProfiles();
+        syncProfileLabels();
+        renderDotsHeaderAndBoard();
+        refreshTttHeader();
+        modalEl.classList.remove("visible");
+      });
+
+      // =========================================================================
+      // JUEGO 1: PUNTOS Y CAJAS (TIMBIRICHE CON INICIALES)
+      // =========================================================================
+      const dotsState = {
+        size: 3,        // 3x3, 4x4, 5x5 cuadrados
+        mode: "2p",     // "2p" o "cpu"
+        turn: 1,        // 1 o 2
+        hEdges: [],     // (N+1) x N
+        vEdges: [],     // N x (N+1)
+        boxes: [],      // N x N
+        scores: [0, 0, 0],
+        lastEdge: null,
+        gameOver: false,
+        cpuTimer: null
+      };
+
+      function initDotsGame() {
+        if (dotsState.cpuTimer) {
+          clearTimeout(dotsState.cpuTimer);
+          dotsState.cpuTimer = null;
+        }
+        const N = dotsState.size;
+        dotsState.turn = 1;
+        dotsState.scores = [0, 0, 0];
+        dotsState.lastEdge = null;
+        dotsState.gameOver = false;
+
+        dotsState.hEdges = [];
+        for (let r = 0; r <= N; r++) {
+          dotsState.hEdges.push(new Array(N).fill(0));
+        }
+        dotsState.vEdges = [];
+        for (let r = 0; r < N; r++) {
+          dotsState.vEdges.push(new Array(N + 1).fill(0));
+        }
+        dotsState.boxes = [];
+        for (let r = 0; r < N; r++) {
+          dotsState.boxes.push(new Array(N).fill(0));
+        }
+
+        const res = document.getElementById("dots-result");
+        if (res) res.classList.remove("visible");
+        const msg = document.getElementById("dots-status-msg");
+        if (msg) msg.textContent = "Toca una línea";
+
+        renderDotsHeaderAndBoard();
+      }
+
+      function getDotsOpponentProfile() {
+        return dotsState.mode === "cpu" ? profiles.robot : profiles.p2;
+      }
+
+      function countBoxSides(r, c) {
+        let s = 0;
+        if (dotsState.hEdges[r][c]) s++;
+        if (dotsState.hEdges[r + 1][c]) s++;
+        if (dotsState.vEdges[r][c]) s++;
+        if (dotsState.vEdges[r][c + 1]) s++;
+        return s;
+      }
+
+      function playDotsEdge(type, r, c, fromCpu) {
+        if (dotsState.gameOver) return;
+        if (!fromCpu && dotsState.mode === "cpu" && dotsState.turn === 2) return;
+
+        if (type === "h") {
+          if (dotsState.hEdges[r][c] !== 0) return;
+          dotsState.hEdges[r][c] = dotsState.turn;
+        } else {
+          if (dotsState.vEdges[r][c] !== 0) return;
+          dotsState.vEdges[r][c] = dotsState.turn;
+        }
+
+        dotsState.lastEdge = { type: type, r: r, c: c };
+
+        const N = dotsState.size;
+        let closedNow = 0;
+
+        if (type === "h") {
+          if (r > 0 && dotsState.boxes[r - 1][c] === 0 && countBoxSides(r - 1, c) === 4) {
+            dotsState.boxes[r - 1][c] = dotsState.turn;
+            closedNow++;
+          }
+          if (r < N && dotsState.boxes[r][c] === 0 && countBoxSides(r, c) === 4) {
+            dotsState.boxes[r][c] = dotsState.turn;
+            closedNow++;
+          }
+        } else {
+          if (c > 0 && dotsState.boxes[r][c - 1] === 0 && countBoxSides(r, c - 1) === 4) {
+            dotsState.boxes[r][c - 1] = dotsState.turn;
+            closedNow++;
+          }
+          if (c < N && dotsState.boxes[r][c] === 0 && countBoxSides(r, c) === 4) {
+            dotsState.boxes[r][c] = dotsState.turn;
+            closedNow++;
+          }
+        }
+
+        const msgEl = document.getElementById("dots-status-msg");
+
+        if (closedNow > 0) {
+          dotsState.scores[dotsState.turn] += closedNow;
+          const totalClosed = dotsState.scores[1] + dotsState.scores[2];
+          if (totalClosed >= N * N) {
+            dotsState.gameOver = true;
+            finishDotsGame();
+            renderDotsHeaderAndBoard();
+            return;
+          }
+          if (msgEl) msgEl.textContent = "¡Cuadro! Repite turno";
+        } else {
+          dotsState.turn = dotsState.turn === 1 ? 2 : 1;
+          if (msgEl) {
+            msgEl.textContent = dotsState.mode === "cpu" && dotsState.turn === 2 ? "Pensando..." : "Turno activo";
+          }
+        }
+
+        renderDotsHeaderAndBoard();
+
+        if (!dotsState.gameOver && dotsState.mode === "cpu" && dotsState.turn === 2) {
+          dotsState.cpuTimer = setTimeout(runDotsCpuTurn, 420);
+        }
+      }
+
+      function runDotsCpuTurn() {
+        if (dotsState.gameOver || dotsState.turn !== 2) return;
+        const N = dotsState.size;
+        const allMoves = [];
+
+        for (let r = 0; r <= N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (dotsState.hEdges[r][c] === 0) allMoves.push({ type: "h", r: r, c: c });
+          }
+        }
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c <= N; c++) {
+            if (dotsState.vEdges[r][c] === 0) allMoves.push({ type: "v", r: r, c: c });
+          }
+        }
+        if (allMoves.length === 0) return;
+
+        // 1. Si hay un cuadrado con 3 lados listos, cerrarlo
+        const closingMoves = [];
+        const safeMoves = [];
+
+        for (let i = 0; i < allMoves.length; i++) {
+          const m = allMoves[i];
+          const adjSides = [];
+          if (m.type === "h") {
+            if (m.r > 0) adjSides.push(countBoxSides(m.r - 1, m.c));
+            if (m.r < N) adjSides.push(countBoxSides(m.r, m.c));
+          } else {
+            if (m.c > 0) adjSides.push(countBoxSides(m.r, m.c - 1));
+            if (m.c < N) adjSides.push(countBoxSides(m.r, m.c));
+          }
+
+          if (adjSides.indexOf(3) !== -1) {
+            closingMoves.push(m);
+          } else if (adjSides.indexOf(2) === -1) {
+            safeMoves.push(m);
+          }
+        }
+
+        let chosen = null;
+        if (closingMoves.length > 0) {
+          chosen = closingMoves[(Math.random() * closingMoves.length) | 0];
+        } else if (safeMoves.length > 0 && Math.random() < 0.82) {
+          chosen = safeMoves[(Math.random() * safeMoves.length) | 0];
+        } else {
+          chosen = allMoves[(Math.random() * allMoves.length) | 0];
+        }
+
+        playDotsEdge(chosen.type, chosen.r, chosen.c, true);
+      }
+
+      function finishDotsGame() {
+        const s1 = dotsState.scores[1];
+        const s2 = dotsState.scores[2];
+        const p2Prof = getDotsOpponentProfile();
+        const resCard = document.getElementById("dots-result");
+        const titleEl = document.getElementById("dots-result-title");
+        const subEl = document.getElementById("dots-result-sub");
+
+        if (s1 > s2) {
+          awardWin(1, dotsState.mode === "cpu");
+          titleEl.textContent = `¡Ganó ${profiles.p1.name}! 🎉`;
+        } else if (s2 > s1) {
+          awardWin(2, dotsState.mode === "cpu");
+          titleEl.textContent = `¡Ganó ${p2Prof.name}! 🎉`;
+        } else {
+          titleEl.textContent = "¡Empate emocionante! 🤝";
+        }
+        subEl.textContent = `${profiles.p1.name}: ${s1} cuadros · ${p2Prof.name}: ${s2} cuadros`;
+        resCard.classList.add("visible");
+      }
+
+      function renderDotsHeaderAndBoard() {
+        const p2Prof = getDotsOpponentProfile();
+        document.getElementById("dots-p1-badge").textContent = profiles.p1.initial;
+        document.getElementById("dots-p1-name").textContent = profiles.p1.name;
+        document.getElementById("dots-p1-score").textContent = String(dotsState.scores[1]);
+
+        const b2 = document.getElementById("dots-p2-badge");
+        b2.textContent = p2Prof.initial;
+        b2.style.background = p2Prof.color;
+        document.getElementById("dots-p2-name").textContent = p2Prof.name;
+        document.getElementById("dots-p2-score").textContent = String(dotsState.scores[2]);
+
+        const t1 = document.getElementById("dots-turn-p1");
+        const t2 = document.getElementById("dots-turn-p2");
+        t1.classList.toggle("active-turn", !dotsState.gameOver && dotsState.turn === 1);
+        t2.classList.toggle("active-turn", !dotsState.gameOver && dotsState.turn === 2);
+        t2.classList.toggle("robot-side", dotsState.mode === "cpu");
+        t2.classList.toggle("p2-side", dotsState.mode !== "cpu");
+
+        const svg = document.getElementById("dots-svg");
+        if (!svg || !dotsState.boxes.length) return;
+
+        const N = dotsState.size;
+        const pad = 34;
+        const span = 360 - pad * 2;
+        const step = span / N;
+        const hitThick = Math.min(36, step * 0.46);
+        const NS = "http://www.w3.org/2000/svg";
+
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        // 1. Cuadrados conquistados con la inicial del jugador
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const owner = dotsState.boxes[r][c];
+            if (owner === 0) continue;
+            const prof = owner === 1 ? profiles.p1 : p2Prof;
+            const x = pad + c * step;
+            const y = pad + r * step;
+
+            const rect = document.createElementNS(NS, "rect");
+            rect.setAttribute("x", (x + 4).toFixed(1));
+            rect.setAttribute("y", (y + 4).toFixed(1));
+            rect.setAttribute("width", (step - 8).toFixed(1));
+            rect.setAttribute("height", (step - 8).toFixed(1));
+            rect.setAttribute("rx", "10");
+            rect.setAttribute("fill", prof.color);
+            rect.setAttribute("opacity", "0.24");
+            svg.appendChild(rect);
+
+            const txt = document.createElementNS(NS, "text");
+            txt.setAttribute("x", (x + step / 2).toFixed(1));
+            txt.setAttribute("y", (y + step / 2).toFixed(1));
+            txt.setAttribute("text-anchor", "middle");
+            txt.setAttribute("dominant-baseline", "central");
+            txt.setAttribute("fill", prof.color);
+            txt.setAttribute("font-weight", "900");
+            txt.setAttribute("font-size", Math.round(step * 0.44));
+            txt.textContent = prof.initial;
+            svg.appendChild(txt);
+          }
+        }
+
+        // 2. Guías punteadas y líneas dibujadas (horizontales)
+        for (let r = 0; r <= N; r++) {
+          for (let c = 0; c < N; c++) {
+            const owner = dotsState.hEdges[r][c];
+            const x1 = pad + c * step;
+            const x2 = x1 + step;
+            const y = pad + r * step;
+
+            const line = document.createElementNS(NS, "line");
+            line.setAttribute("x1", x1.toFixed(1));
+            line.setAttribute("y1", y.toFixed(1));
+            line.setAttribute("x2", x2.toFixed(1));
+            line.setAttribute("y2", y.toFixed(1));
+            line.setAttribute("stroke-linecap", "round");
+
+            if (owner === 0) {
+              line.setAttribute("stroke", "#334155");
+              line.setAttribute("stroke-width", "3");
+              line.setAttribute("stroke-dasharray", "4 7");
+            } else {
+              const prof = owner === 1 ? profiles.p1 : p2Prof;
+              const isLast = dotsState.lastEdge && dotsState.lastEdge.type === "h" && dotsState.lastEdge.r === r && dotsState.lastEdge.c === c;
+              line.setAttribute("stroke", prof.color);
+              line.setAttribute("stroke-width", isLast ? "9" : "7");
+            }
+            svg.appendChild(line);
+
+            if (owner === 0 && !dotsState.gameOver) {
+              const hit = document.createElementNS(NS, "rect");
+              hit.setAttribute("x", (x1 + 6).toFixed(1));
+              hit.setAttribute("y", (y - hitThick / 2).toFixed(1));
+              hit.setAttribute("width", Math.max(10, step - 12).toFixed(1));
+              hit.setAttribute("height", hitThick.toFixed(1));
+              hit.setAttribute("class", "edge-hit");
+              hit.addEventListener("pointerdown", function (e) {
+                e.preventDefault();
+                playDotsEdge("h", r, c, false);
+              });
+              svg.appendChild(hit);
+            }
+          }
+        }
+
+        // 3. Guías punteadas y líneas dibujadas (verticales)
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c <= N; c++) {
+            const owner = dotsState.vEdges[r][c];
+            const x = pad + c * step;
+            const y1 = pad + r * step;
+            const y2 = y1 + step;
+
+            const line = document.createElementNS(NS, "line");
+            line.setAttribute("x1", x.toFixed(1));
+            line.setAttribute("y1", y1.toFixed(1));
+            line.setAttribute("x2", x.toFixed(1));
+            line.setAttribute("y2", y2.toFixed(1));
+            line.setAttribute("stroke-linecap", "round");
+
+            if (owner === 0) {
+              line.setAttribute("stroke", "#334155");
+              line.setAttribute("stroke-width", "3");
+              line.setAttribute("stroke-dasharray", "4 7");
+            } else {
+              const prof = owner === 1 ? profiles.p1 : p2Prof;
+              const isLast = dotsState.lastEdge && dotsState.lastEdge.type === "v" && dotsState.lastEdge.r === r && dotsState.lastEdge.c === c;
+              line.setAttribute("stroke", prof.color);
+              line.setAttribute("stroke-width", isLast ? "9" : "7");
+            }
+            svg.appendChild(line);
+
+            if (owner === 0 && !dotsState.gameOver) {
+              const hit = document.createElementNS(NS, "rect");
+              hit.setAttribute("x", (x - hitThick / 2).toFixed(1));
+              hit.setAttribute("y", (y1 + 6).toFixed(1));
+              hit.setAttribute("width", hitThick.toFixed(1));
+              hit.setAttribute("height", Math.max(10, step - 12).toFixed(1));
+              hit.setAttribute("class", "edge-hit");
+              hit.addEventListener("pointerdown", function (e) {
+                e.preventDefault();
+                playDotsEdge("v", r, c, false);
+              });
+              svg.appendChild(hit);
+            }
+          }
+        }
+
+        // 4. Puntos de las esquinas
+        const dotR = N === 5 ? 5.5 : 6.8;
+        for (let r = 0; r <= N; r++) {
+          for (let c = 0; c <= N; c++) {
+            const dot = document.createElementNS(NS, "circle");
+            dot.setAttribute("cx", (pad + c * step).toFixed(1));
+            dot.setAttribute("cy", (pad + r * step).toFixed(1));
+            dot.setAttribute("r", String(dotR));
+            dot.setAttribute("fill", "#f8fafc");
+            svg.appendChild(dot);
+          }
+        }
+      }
+
+      document.querySelectorAll("[data-dots-size]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          dotsState.size = Number(this.getAttribute("data-dots-size")) || 3;
+          document.querySelectorAll("[data-dots-size]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          initDotsGame();
+        });
+      });
+
+      document.querySelectorAll("[data-dots-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          dotsState.mode = this.getAttribute("data-dots-mode");
+          document.querySelectorAll("[data-dots-mode]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          initDotsGame();
+        });
+      });
+
+      document.getElementById("btn-dots-restart").addEventListener("click", initDotsGame);
+
+      // =========================================================================
+      // JUEGO 2: AHORCADO INFANTIL (ROBOT CON 6 GLOBOS + PALABRA SECRETA)
+      // =========================================================================
+      const HANGMAN_WORDS = {
+        animales: [
+          { w: "ELEFANTE", h: "Tiene una trompa muy larga y grandes orejas" },
+          { w: "JIRAFA", h: "El animal con el cuello más largo de la sabana" },
+          { w: "DELFIN", h: "Animal marino muy inteligente que salta en las olas" },
+          { w: "TORTUGA", h: "Camina despacio y lleva su casa en la espalda" },
+          { w: "PINGUINO", h: "Ave que viste de smoking, nada genial y vive en el frío" },
+          { w: "CANGURO", h: "Da grandes saltos y lleva a su bebé en una bolsa" },
+          { w: "COCODRILO", h: "Reptil verde con boca enorme que vive en ríos" },
+          { w: "MARIPOSA", h: "Insecto con alas llenas de colores que antes fue oruga" },
+          { w: "TIBURON", h: "Gran pez del océano con aleta triangular" },
+          { w: "ARDILLA", h: "Trepa árboles rapidísimo y guarda nueces" },
+          { w: "BALLENA", h: "El animal más grande de todos los océanos" },
+          { w: "GORILA", h: "Primate grande y fuerte que se golpea el pecho" }
+        ],
+        espacio: [
+          { w: "DINOSAURIO", h: "Reptil gigante que vivió hace millones de años" },
+          { w: "TRICERATOPS", h: "Dinosaurio herbívoro con tres cuernos en la cabeza" },
+          { w: "TIRANOSAURIO", h: "El famoso rey de los dinosaurios con brazos cortos" },
+          { w: "ASTRONAUTA", h: "Persona que viaja al espacio en traje especial" },
+          { w: "COHETE", h: "Nave que despega con fuego hacia las estrellas" },
+          { w: "SATURNO", h: "Planeta famoso por sus enormes anillos alrededor" },
+          { w: "GALAXIA", h: "Conjunto gigante de millones de estrellas y planetas" },
+          { w: "METEORITO", h: "Roca espacial que cruza el cielo muy rápido" },
+          { w: "PLANETA", h: "La Tierra, Marte y Júpiter son uno" }
+        ],
+        comida: [
+          { w: "HELADO", h: "Postre frío y dulce ideal para días de calor" },
+          { w: "CHOCOLATE", h: "Dulce marrón delicioso que se hace con cacao" },
+          { w: "MANZANA", h: "Fruta roja o verde muy crujiente" },
+          { w: "SANDIA", h: "Fruta grande, verde por fuera y roja con semillas por dentro" },
+          { w: "HAMBURGUESA", h: "Lleva pan redondo, carne, queso y lechuga" },
+          { w: "PALOMITAS", h: "Maíz que explota y comemos viendo películas" },
+          { w: "GALLETA", h: "Crujiente, horneada y deliciosa con leche" },
+          { w: "ESPAGUETI", h: "Pasta larga que se enrolla con el tenedor" },
+          { w: "PANQUEQUE", h: "Redondo, esponjoso y rico con miel en el desayuno" }
+        ],
+        aventura: [
+          { w: "BICICLETA", h: "Tiene dos ruedas, pedales y manubrio" },
+          { w: "CASTILLO", h: "Fortaleza con torres donde vivían reyes y caballeros" },
+          { w: "TESORO", h: "Cofre lleno de monedas de oro que buscan los piratas" },
+          { w: "SUPERHEROE", h: "Usa capa o poderes para salvar el día" },
+          { w: "PATINETA", h: "Tabla con cuatro rueditas para deslizarse" },
+          { w: "FUTBOL", h: "Deporte donde metes goles pateando un balón" },
+          { w: "DRAGON", h: "Criatura fantástica con alas que lanza fuego" },
+          { w: "ROBOT", h: "Máquina inteligente con luces y botones" },
+          { w: "AVION", h: "Vuela alto entre las nubes llevando pasajeros" }
+        ]
+      };
+
+      const KB_LETTERS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+
+      const hmState = {
+        category: "animales",
+        word: "",
+        clue: "",
+        guessed: {},
+        mistakes: 0,
+        maxMistakes: 6,
+        finished: false,
+        clueVisible: false
+      };
+
+      function normalizeSpanishWord(raw) {
+        const map = { "Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U", "Ü": "U" };
+        let out = "";
+        const up = String(raw || "").toUpperCase();
+        for (let i = 0; i < up.length; i++) {
+          const ch = map[up[i]] || up[i];
+          if ((ch >= "A" && ch <= "Z") || ch === "Ñ" || ch === " ") {
+            out += ch;
+          }
+        }
+        return out.replace(/\s+/g, " ").trim();
+      }
+
+      function startHangmanRandom() {
+        const list = HANGMAN_WORDS[hmState.category] || HANGMAN_WORDS.animales;
+        const pick = list[(Math.random() * list.length) | 0];
+        setupHangmanRound(pick.w, pick.h);
+      }
+
+      function setupHangmanRound(word, clue) {
+        hmState.word = normalizeSpanishWord(word) || "COHETE";
+        hmState.clue = clue || "Palabra secreta";
+        hmState.guessed = { " ": true };
+        hmState.mistakes = 0;
+        hmState.finished = false;
+        hmState.clueVisible = false;
+
+        document.getElementById("hm-secret-panel").classList.remove("visible");
+        document.getElementById("hm-result").classList.remove("visible");
+        document.getElementById("hm-result").classList.remove("warn");
+        renderHangman();
+      }
+
+      function guessHangmanLetter(letter) {
+        if (hmState.finished || hmState.guessed[letter]) return;
+        hmState.guessed[letter] = true;
+
+        if (hmState.word.indexOf(letter) === -1) {
+          hmState.mistakes++;
+        }
+
+        // Comprobar victoria o fin de globos
+        let allRevealed = true;
+        for (let i = 0; i < hmState.word.length; i++) {
+          if (!hmState.guessed[hmState.word[i]]) {
+            allRevealed = false;
+            break;
+          }
+        }
+
+        const resCard = document.getElementById("hm-result");
+        const resTitle = document.getElementById("hm-result-title");
+        const resSub = document.getElementById("hm-result-sub");
+
+        if (allRevealed) {
+          hmState.finished = true;
+          resCard.classList.remove("warn");
+          resTitle.textContent = "¡Genial! Adivinaste la palabra 🎉";
+          resSub.textContent = `Salvaste ${hmState.maxMistakes - hmState.mistakes} globos del robot.`;
+          resCard.classList.add("visible");
+          if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+            try { navigator.vibrate([30, 50, 70]); } catch (_) {}
+          }
+        } else if (hmState.mistakes >= hmState.maxMistakes) {
+          hmState.finished = true;
+          resCard.classList.add("warn");
+          resTitle.textContent = "¡Se volaron los globos! 🎈";
+          resSub.textContent = `La palabra era: ${hmState.word}`;
+          resCard.classList.add("visible");
+        }
+
+        renderHangman();
+      }
+
+      function renderHangman() {
+        const livesLeft = Math.max(0, hmState.maxMistakes - hmState.mistakes);
+        document.getElementById("hm-lives-count").textContent = String(livesLeft);
+
+        for (let i = 0; i < 6; i++) {
+          const b = document.getElementById("hm-balloon-" + i);
+          if (b) b.style.display = i < livesLeft ? "block" : "none";
+        }
+
+        const mouth = document.getElementById("hm-mouth");
+        if (mouth) {
+          if (hmState.finished && livesLeft === 0) {
+            mouth.setAttribute("d", "M121 125 Q130 120 139 125");
+          } else {
+            mouth.setAttribute("d", "M120 122 Q130 129 140 122");
+          }
+        }
+
+        const clueBox = document.getElementById("hm-clue-box");
+        clueBox.textContent = "💡 Pista: " + hmState.clue;
+        clueBox.classList.toggle("visible", hmState.clueVisible);
+
+        // Casillas de la palabra
+        const slotsWrap = document.getElementById("hm-word-slots");
+        slotsWrap.innerHTML = "";
+        for (let i = 0; i < hmState.word.length; i++) {
+          const ch = hmState.word[i];
+          const div = document.createElement("div");
+          if (ch === " ") {
+            div.className = "letter-slot space-slot";
+          } else if (hmState.guessed[ch]) {
+            div.className = "letter-slot revealed";
+            div.textContent = ch;
+          } else if (hmState.finished) {
+            div.className = "letter-slot missed-reveal";
+            div.textContent = ch;
+          } else {
+            div.className = "letter-slot";
+            div.textContent = "";
+          }
+          slotsWrap.appendChild(div);
+        }
+
+        // Teclado
+        const kb = document.getElementById("hm-keyboard");
+        kb.innerHTML = "";
+        for (let i = 0; i < KB_LETTERS.length; i++) {
+          const ltr = KB_LETTERS[i];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kb-key";
+          btn.textContent = ltr;
+          if (hmState.guessed[ltr]) {
+            btn.classList.add(hmState.word.indexOf(ltr) !== -1 ? "hit" : "miss");
+            btn.disabled = true;
+          }
+          btn.addEventListener("click", function () {
+            guessHangmanLetter(ltr);
+          });
+          kb.appendChild(btn);
+        }
+      }
+
+      document.querySelectorAll("[data-hm-cat]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          hmState.category = this.getAttribute("data-hm-cat");
+          document.querySelectorAll("[data-hm-cat]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          startHangmanRandom();
+        });
+      });
+
+      document.getElementById("btn-hm-hint").addEventListener("click", function () {
+        hmState.clueVisible = !hmState.clueVisible;
+        renderHangman();
+      });
+
+      document.getElementById("btn-hm-new").addEventListener("click", startHangmanRandom);
+      document.getElementById("btn-hm-again").addEventListener("click", startHangmanRandom);
+
+      document.getElementById("btn-hm-secret").addEventListener("click", function () {
+        const panel = document.getElementById("hm-secret-panel");
+        panel.classList.toggle("visible");
+        const inp = document.getElementById("hm-secret-word");
+        inp.value = "";
+        inp.type = "password";
+        document.getElementById("hm-secret-clue").value = "";
+      });
+
+      document.getElementById("btn-hm-toggle-eye").addEventListener("click", function () {
+        const inp = document.getElementById("hm-secret-word");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+
+      document.getElementById("btn-hm-secret-cancel").addEventListener("click", function () {
+        document.getElementById("hm-secret-panel").classList.remove("visible");
+      });
+
+      document.getElementById("btn-hm-secret-start").addEventListener("click", function () {
+        const rawW = normalizeSpanishWord(document.getElementById("hm-secret-word").value);
+        if (rawW.replace(/\s/g, "").length < 2) return;
+        const clue = document.getElementById("hm-secret-clue").value.trim() || "Palabra secreta escrita para ti";
+        setupHangmanRound(rawW, clue);
+      });
+
+      // =========================================================================
+      // JUEGO 3: 3 EN LÍNEA (CLÁSICO + INFINITO SIN EMPATES)
+      // =========================================================================
+      const TTT_LINES = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+
+      const tttState = {
+        variant: "infinite", // "infinite" o "classic"
+        mode: "2p",          // "2p" o "cpu"
+        board: new Array(9).fill(0),
+        queues: { 1: [], 2: [] },
+        turn: 1,
+        winLine: null,
+        gameOver: false,
+        cpuTimer: null
+      };
+
+      function initTttGame() {
+        if (tttState.cpuTimer) {
+          clearTimeout(tttState.cpuTimer);
+          tttState.cpuTimer = null;
+        }
+        tttState.board = new Array(9).fill(0);
+        tttState.queues = { 1: [], 2: [] };
+        tttState.turn = 1;
+        tttState.winLine = null;
+        tttState.gameOver = false;
+
+        document.getElementById("ttt-result").classList.remove("visible");
+        document.getElementById("ttt-rule-note").textContent =
+          tttState.variant === "infinite"
+            ? "Modo Infinito: máximo 3 fichas por jugador. Al poner la 4.ª desaparece la que parpadea."
+            : "Modo Clásico: el primero en alinear 3 fichas iguales gana.";
+
+        refreshTttHeader();
+        renderTttBoard();
+      }
+
+      function checkTttWin(boardArr) {
+        for (let i = 0; i < TTT_LINES.length; i++) {
+          const [a, b, c] = TTT_LINES[i];
+          if (boardArr[a] !== 0 && boardArr[a] === boardArr[b] && boardArr[a] === boardArr[c]) {
+            return { winner: boardArr[a], line: TTT_LINES[i] };
+          }
+        }
+        return null;
+      }
+
+      function playTttCell(idx, fromCpu) {
+        if (tttState.gameOver || tttState.board[idx] !== 0) return;
+        if (!fromCpu && tttState.mode === "cpu" && tttState.turn === 2) return;
+
+        const p = tttState.turn;
+        if (tttState.variant === "infinite" && tttState.queues[p].length >= 3) {
+          const removed = tttState.queues[p].shift();
+          tttState.board[removed] = 0;
+        }
+
+        tttState.board[idx] = p;
+        tttState.queues[p].push(idx);
+
+        const winInfo = checkTttWin(tttState.board);
+        if (winInfo) {
+          tttState.gameOver = true;
+          tttState.winLine = winInfo.line;
+          const p2Prof = tttState.mode === "cpu" ? profiles.robot : profiles.p2;
+          const winnerName = winInfo.winner === 1 ? profiles.p1.name : p2Prof.name;
+          awardWin(winInfo.winner, tttState.mode === "cpu");
+
+          document.getElementById("ttt-result-title").textContent = `¡Ganó ${winnerName}! 🎉`;
+          document.getElementById("ttt-result-sub").textContent = "Excelente 3 en línea";
+          document.getElementById("ttt-result").classList.add("visible");
+          refreshTttHeader();
+          renderTttBoard();
+          return;
+        }
+
+        // En modo clásico puede haber empate si se llenan las 9 casillas
+        if (tttState.variant === "classic" && tttState.board.indexOf(0) === -1) {
+          tttState.gameOver = true;
+          document.getElementById("ttt-result-title").textContent = "¡Empate! 🤝";
+          document.getElementById("ttt-result-sub").textContent = "Prueba el modo Infinito para desempatar siempre";
+          document.getElementById("ttt-result").classList.add("visible");
+          refreshTttHeader();
+          renderTttBoard();
+          return;
+        }
+
+        tttState.turn = p === 1 ? 2 : 1;
+        refreshTttHeader();
+        renderTttBoard();
+
+        if (!tttState.gameOver && tttState.mode === "cpu" && tttState.turn === 2) {
+          tttState.cpuTimer = setTimeout(runTttCpuTurn, 420);
+        }
+      }
+
+      function simulateTttMove(player, idx) {
+        const copy = tttState.board.slice();
+        if (tttState.variant === "infinite" && tttState.queues[player].length >= 3) {
+          copy[tttState.queues[player][0]] = 0;
+        }
+        copy[idx] = player;
+        return checkTttWin(copy);
+      }
+
+      function runTttCpuTurn() {
+        if (tttState.gameOver || tttState.turn !== 2) return;
+        const empty = [];
+        for (let i = 0; i < 9; i++) {
+          if (tttState.board[i] === 0) empty.push(i);
+        }
+        if (empty.length === 0) return;
+
+        // 1. Ganar si tiene jugada ganadora
+        for (let i = 0; i < empty.length; i++) {
+          const win = simulateTttMove(2, empty[i]);
+          if (win && win.winner === 2) {
+            playTttCell(empty[i], true);
+            return;
+          }
+        }
+        // 2. Bloquear victoria inmediata del jugador 1
+        for (let i = 0; i < empty.length; i++) {
+          const win = simulateTttMove(1, empty[i]);
+          if (win && win.winner === 1) {
+            playTttCell(empty[i], true);
+            return;
+          }
+        }
+        // 3. Tomar centro o esquina con probabilidad amigable para 7 años
+        if (tttState.board[4] === 0 && Math.random() < 0.72) {
+          playTttCell(4, true);
+          return;
+        }
+        const pick = empty[(Math.random() * empty.length) | 0];
+        playTttCell(pick, true);
+      }
+
+      function refreshTttHeader() {
+        const p2Prof = tttState.mode === "cpu" ? profiles.robot : profiles.p2;
+        document.getElementById("ttt-p1-name").textContent = `${profiles.p1.name} (✕)`;
+        document.getElementById("ttt-p2-name").textContent = `${p2Prof.name} (◯)`;
+        document.getElementById("ttt-p2-badge").style.background = p2Prof.color;
+
+        const t1 = document.getElementById("ttt-turn-p1");
+        const t2 = document.getElementById("ttt-turn-p2");
+        t1.classList.toggle("active-turn", !tttState.gameOver && tttState.turn === 1);
+        t2.classList.toggle("active-turn", !tttState.gameOver && tttState.turn === 2);
+        t2.classList.toggle("robot-side", tttState.mode === "cpu");
+        t2.classList.toggle("p2-side", tttState.mode !== "cpu");
+
+        document.getElementById("ttt-status-msg").textContent =
+          tttState.gameOver ? "Finalizado" : (tttState.mode === "cpu" && tttState.turn === 2 ? "Pensando..." : "Tu turno");
+      }
+
+      function renderTttBoard() {
+        const wrap = document.getElementById("ttt-board");
+        wrap.innerHTML = "";
+        const p2Prof = tttState.mode === "cpu" ? profiles.robot : profiles.p2;
+
+        const oldestActive =
+          !tttState.gameOver &&
+          tttState.variant === "infinite" &&
+          tttState.queues[tttState.turn].length >= 3
+            ? tttState.queues[tttState.turn][0]
+            : -1;
+
+        for (let i = 0; i < 9; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ttt-cell";
+          const val = tttState.board[i];
+
+          if (tttState.winLine && tttState.winLine.indexOf(i) !== -1) {
+            btn.classList.add("win-cell");
+          }
+          if (i === oldestActive) {
+            btn.classList.add("oldest-piece");
+          }
+
+          if (val === 1) {
+            const sp = document.createElement("span");
+            sp.style.color = profiles.p1.color;
+            sp.textContent = "✕";
+            btn.appendChild(sp);
+          } else if (val === 2) {
+            const sp = document.createElement("span");
+            sp.style.color = p2Prof.color;
+            sp.textContent = "◯";
+            btn.appendChild(sp);
+          }
+
+          if (i === oldestActive) {
+            const tag = document.createElement("div");
+            tag.className = "oldest-tag";
+            tag.textContent = "sale";
+            btn.appendChild(tag);
+          }
+
+          btn.addEventListener("click", function () {
+            playTttCell(i, false);
+          });
+          wrap.appendChild(btn);
+        }
+      }
+
+      document.querySelectorAll("[data-ttt-variant]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          tttState.variant = this.getAttribute("data-ttt-variant");
+          document.querySelectorAll("[data-ttt-variant]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          initTttGame();
+        });
+      });
+
+      document.querySelectorAll("[data-ttt-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          tttState.mode = this.getAttribute("data-ttt-mode");
+          document.querySelectorAll("[data-ttt-mode]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          initTttGame();
+        });
+      });
+
+      document.getElementById("btn-ttt-restart").addEventListener("click", initTttGame);
+
+      // =========================================================================
+      // JUEGO 4: LABERINTOS (TRAZADO TÁCTIL + LUPA 2x + PDF TAMAÑO CARTA)
+      // =========================================================================
+      const PAGE_WIDTH_PT = 612;
+      const PAGE_HEIGHT_PT = 792;
+      const TOP = 1, RIGHT = 2, BOTTOM = 4, LEFT = 8;
+
+      const MAZE_DIFFS = {
+        bajo: { key: "bajo", label: "Bajo", cols: 16, rows: 20, wallWidthPt: 2.2, reachSteps: 6 },
+        medio: { key: "medio", label: "Medio", cols: 26, rows: 33, wallWidthPt: 1.55, reachSteps: 8 },
+        alto: { key: "alto", label: "Alto", cols: 40, rows: 50, wallWidthPt: 1.1, reachSteps: 10 }
+      };
+
+      const mazeState = {
         difficulty: "medio",
         maze: null,
         layout: null,
-        path: [0],            // Lista ordenada de celdas recorridas por el jugador
-        inPathIndex: null,    // Int32Array: índice en state.path o -1
+        path: [0],
+        inPathIndex: null,
         isDragging: false,
         activePointerId: null,
         solved: false,
@@ -564,19 +2252,14 @@
         timerHandle: null
       };
 
-      function generateMaze(difficultyKey) {
-        const cfg = DIFFICULTY_CONFIG[difficultyKey] || DIFFICULTY_CONFIG.medio;
-        const cols = cfg.cols;
-        const rows = cfg.rows;
-        const total = cols * rows;
-
+      function generateMaze(diffKey) {
+        const cfg = MAZE_DIFFS[diffKey] || MAZE_DIFFS.medio;
+        const cols = cfg.cols, rows = cfg.rows, total = cols * rows;
         const walls = new Uint8Array(total);
         walls.fill(TOP | RIGHT | BOTTOM | LEFT);
-
         const visited = new Uint8Array(total);
         const stack = new Int32Array(total);
         let stackTop = 0;
-
         visited[0] = 1;
         stack[stackTop++] = 0;
 
@@ -584,66 +2267,29 @@
         const dirs = new Int32Array(4);
 
         while (stackTop > 0) {
-          const current = stack[stackTop - 1];
-          const cx = current % cols;
-          const cy = (current / cols) | 0;
+          const cur = stack[stackTop - 1];
+          const cx = cur % cols, cy = (cur / cols) | 0;
           let count = 0;
-
-          if (cy > 0 && !visited[current - cols]) {
-            neighbors[count] = current - cols;
-            dirs[count] = TOP;
-            count++;
-          }
-          if (cx < cols - 1 && !visited[current + 1]) {
-            neighbors[count] = current + 1;
-            dirs[count] = RIGHT;
-            count++;
-          }
-          if (cy < rows - 1 && !visited[current + cols]) {
-            neighbors[count] = current + cols;
-            dirs[count] = BOTTOM;
-            count++;
-          }
-          if (cx > 0 && !visited[current - 1]) {
-            neighbors[count] = current - 1;
-            dirs[count] = LEFT;
-            count++;
-          }
-
-          if (count === 0) {
-            stackTop--;
-            continue;
-          }
+          if (cy > 0 && !visited[cur - cols]) { neighbors[count] = cur - cols; dirs[count++] = TOP; }
+          if (cx < cols - 1 && !visited[cur + 1]) { neighbors[count] = cur + 1; dirs[count++] = RIGHT; }
+          if (cy < rows - 1 && !visited[cur + cols]) { neighbors[count] = cur + cols; dirs[count++] = BOTTOM; }
+          if (cx > 0 && !visited[cur - 1]) { neighbors[count] = cur - 1; dirs[count++] = LEFT; }
+          if (count === 0) { stackTop--; continue; }
 
           const pick = (Math.random() * count) | 0;
-          const next = neighbors[pick];
-          const dir = dirs[pick];
-
-          if (dir === TOP) {
-            walls[current] &= ~TOP;
-            walls[next] &= ~BOTTOM;
-          } else if (dir === RIGHT) {
-            walls[current] &= ~RIGHT;
-            walls[next] &= ~LEFT;
-          } else if (dir === BOTTOM) {
-            walls[current] &= ~BOTTOM;
-            walls[next] &= ~TOP;
-          } else if (dir === LEFT) {
-            walls[current] &= ~LEFT;
-            walls[next] &= ~RIGHT;
-          }
-
+          const next = neighbors[pick], dir = dirs[pick];
+          if (dir === TOP) { walls[cur] &= ~TOP; walls[next] &= ~BOTTOM; }
+          else if (dir === RIGHT) { walls[cur] &= ~RIGHT; walls[next] &= ~LEFT; }
+          else if (dir === BOTTOM) { walls[cur] &= ~BOTTOM; walls[next] &= ~TOP; }
+          else { walls[cur] &= ~LEFT; walls[next] &= ~RIGHT; }
           visited[next] = 1;
           stack[stackTop++] = next;
         }
 
         walls[0] &= ~TOP;
         walls[total - 1] &= ~BOTTOM;
-
-        const id = String(Math.floor(100000 + Math.random() * 900000));
-
         return {
-          id: id,
+          id: String(Math.floor(100000 + Math.random() * 900000)),
           difficulty: cfg,
           cols: cols,
           rows: rows,
@@ -652,68 +2298,36 @@
       }
 
       function extractMergedWallSegments(maze) {
-        const cols = maze.cols;
-        const rows = maze.rows;
-        const walls = maze.walls;
+        const cols = maze.cols, rows = maze.rows, walls = maze.walls;
         const segments = [];
-
         for (let y = 0; y <= rows; y++) {
           let runStart = -1;
           for (let x = 0; x < cols; x++) {
-            const hasWall = y < rows
-              ? (walls[y * cols + x] & TOP) !== 0
-              : (walls[(rows - 1) * cols + x] & BOTTOM) !== 0;
-
-            if (hasWall) {
-              if (runStart === -1) runStart = x;
-            } else if (runStart !== -1) {
-              segments.push({ x1: runStart, y1: y, x2: x, y2: y });
-              runStart = -1;
-            }
+            const hasWall = y < rows ? (walls[y * cols + x] & TOP) !== 0 : (walls[(rows - 1) * cols + x] & BOTTOM) !== 0;
+            if (hasWall) { if (runStart === -1) runStart = x; }
+            else if (runStart !== -1) { segments.push({ x1: runStart, y1: y, x2: x, y2: y }); runStart = -1; }
           }
-          if (runStart !== -1) {
-            segments.push({ x1: runStart, y1: y, x2: cols, y2: y });
-          }
+          if (runStart !== -1) segments.push({ x1: runStart, y1: y, x2: cols, y2: y });
         }
-
         for (let x = 0; x <= cols; x++) {
           let runStart = -1;
           for (let y = 0; y < rows; y++) {
-            const hasWall = x < cols
-              ? (walls[y * cols + x] & LEFT) !== 0
-              : (walls[y * cols + (cols - 1)] & RIGHT) !== 0;
-
-            if (hasWall) {
-              if (runStart === -1) runStart = y;
-            } else if (runStart !== -1) {
-              segments.push({ x1: x, y1: runStart, x2: x, y2: y });
-              runStart = -1;
-            }
+            const hasWall = x < cols ? (walls[y * cols + x] & LEFT) !== 0 : (walls[y * cols + (cols - 1)] & RIGHT) !== 0;
+            if (hasWall) { if (runStart === -1) runStart = y; }
+            else if (runStart !== -1) { segments.push({ x1: x, y1: runStart, x2: x, y2: y }); runStart = -1; }
           }
-          if (runStart !== -1) {
-            segments.push({ x1: x, y1: runStart, x2: x, y2: rows });
-          }
+          if (runStart !== -1) segments.push({ x1: x, y1: runStart, x2: x, y2: rows });
         }
-
         return segments;
       }
 
       function computeLetterLayout(maze) {
-        const marginX = 42;
-        const headerBaselineY = 44;
-        const mazeTopMin = 84;
-        const mazeBottomMax = 738;
-
-        const availW = PAGE_WIDTH_PT - marginX * 2;
-        const availH = mazeBottomMax - mazeTopMin;
-
+        const marginX = 42, headerBaselineY = 44, mazeTopMin = 84, mazeBottomMax = 738;
+        const availW = PAGE_WIDTH_PT - marginX * 2, availH = mazeBottomMax - mazeTopMin;
         const cellSize = Math.min(availW / maze.cols, availH / maze.rows);
-        const mazeW = cellSize * maze.cols;
-        const mazeH = cellSize * maze.rows;
-
+        const mazeW = cellSize * maze.cols, mazeH = cellSize * maze.rows;
         const originX = (PAGE_WIDTH_PT - mazeW) / 2;
         const originY = mazeTopMin + (availH - mazeH) / 2;
-
         return {
           originX: originX,
           originY: originY,
@@ -721,36 +2335,23 @@
           mazeH: mazeH,
           cellSize: cellSize,
           headerBaselineY: headerBaselineY,
-          entryArrow: {
-            x: originX + cellSize * 0.5,
-            yStart: originY - 16,
-            yEnd: originY - 3,
-            labelY: originY - 21
-          },
-          exitArrow: {
-            x: originX + mazeW - cellSize * 0.5,
-            yStart: originY + mazeH + 3,
-            yEnd: originY + mazeH + 16,
-            labelY: originY + mazeH + 27
-          }
+          entryArrow: { x: originX + cellSize * 0.5, yStart: originY - 16, yEnd: originY - 3, labelY: originY - 21 },
+          exitArrow: { x: originX + mazeW - cellSize * 0.5, yStart: originY + mazeH + 3, yEnd: originY + mazeH + 16, labelY: originY + mazeH + 27 }
         };
       }
 
-      function cellCenterPt(cellIdx) {
-        const cols = state.maze.cols;
-        const cx = cellIdx % cols;
-        const cy = (cellIdx / cols) | 0;
+      function mazeCellCenter(cellIdx) {
+        const cols = mazeState.maze.cols;
+        const cx = cellIdx % cols, cy = (cellIdx / cols) | 0;
         return {
-          x: state.layout.originX + (cx + 0.5) * state.layout.cellSize,
-          y: state.layout.originY + (cy + 0.5) * state.layout.cellSize
+          x: mazeState.layout.originX + (cx + 0.5) * mazeState.layout.cellSize,
+          y: mazeState.layout.originY + (cy + 0.5) * mazeState.layout.cellSize
         };
       }
 
       function updateSvgArrow(shaftId, headId, x, y1, y2) {
-        const headLen = 4.4;
-        const headHalfW = 3.1;
-        const shaft = document.getElementById(shaftId);
-        const head = document.getElementById(headId);
+        const headLen = 4.4, headHalfW = 3.1;
+        const shaft = document.getElementById(shaftId), head = document.getElementById(headId);
         if (shaft) {
           shaft.setAttribute("x1", x.toFixed(2));
           shaft.setAttribute("y1", y1.toFixed(2));
@@ -758,86 +2359,46 @@
           shaft.setAttribute("y2", (y2 - headLen * 0.6).toFixed(2));
         }
         if (head) {
-          const tip = `${x.toFixed(2)},${y2.toFixed(2)}`;
-          const left = `${(x - headHalfW).toFixed(2)},${(y2 - headLen).toFixed(2)}`;
-          const right = `${(x + headHalfW).toFixed(2)},${(y2 - headLen).toFixed(2)}`;
-          head.setAttribute("points", `${tip} ${left} ${right}`);
+          head.setAttribute("points", `${x.toFixed(2)},${y2.toFixed(2)} ${(x - headHalfW).toFixed(2)},${(y2 - headLen).toFixed(2)} ${(x + headHalfW).toFixed(2)},${(y2 - headLen).toFixed(2)}`);
         }
       }
 
-      function renderMazeStaticWalls() {
-        const maze = state.maze;
-        const layout = state.layout;
+      function renderMazeWalls() {
+        const maze = mazeState.maze, layout = mazeState.layout;
         const segments = extractMergedWallSegments(maze);
-
-        const titleEl = document.getElementById("svg-title");
-        if (titleEl) {
-          titleEl.setAttribute("x", layout.originX.toFixed(2));
-          titleEl.setAttribute("y", layout.headerBaselineY.toFixed(2));
-        }
-
+        document.getElementById("svg-title").setAttribute("x", layout.originX.toFixed(2));
         const metaEl = document.getElementById("svg-meta");
-        if (metaEl) {
-          metaEl.setAttribute("x", (layout.originX + layout.mazeW).toFixed(2));
-          metaEl.setAttribute("y", layout.headerBaselineY.toFixed(2));
-          metaEl.textContent = `Nivel: ${maze.difficulty.label} (${maze.cols}×${maze.rows})  |  #${maze.id}`;
-        }
+        metaEl.setAttribute("x", (layout.originX + layout.mazeW).toFixed(2));
+        metaEl.textContent = `Nivel: ${maze.difficulty.label} (${maze.cols}×${maze.rows})  |  #${maze.id}`;
 
         const divEl = document.getElementById("svg-divider");
-        if (divEl) {
-          const divY = (layout.headerBaselineY + 8).toFixed(2);
-          divEl.setAttribute("x1", layout.originX.toFixed(2));
-          divEl.setAttribute("y1", divY);
-          divEl.setAttribute("x2", (layout.originX + layout.mazeW).toFixed(2));
-          divEl.setAttribute("y2", divY);
-        }
+        divEl.setAttribute("x1", layout.originX.toFixed(2));
+        divEl.setAttribute("x2", (layout.originX + layout.mazeW).toFixed(2));
 
-        const entryLabel = document.getElementById("svg-entry-label");
-        if (entryLabel) {
-          entryLabel.setAttribute("x", layout.entryArrow.x.toFixed(2));
-          entryLabel.setAttribute("y", layout.entryArrow.labelY.toFixed(2));
-        }
+        document.getElementById("svg-entry-label").setAttribute("x", layout.entryArrow.x.toFixed(2));
         updateSvgArrow("svg-entry-shaft", "svg-entry-head", layout.entryArrow.x, layout.entryArrow.yStart, layout.entryArrow.yEnd);
-
-        const exitLabel = document.getElementById("svg-exit-label");
-        if (exitLabel) {
-          exitLabel.setAttribute("x", layout.exitArrow.x.toFixed(2));
-          exitLabel.setAttribute("y", layout.exitArrow.labelY.toFixed(2));
-        }
+        document.getElementById("svg-exit-label").setAttribute("x", layout.exitArrow.x.toFixed(2));
         updateSvgArrow("svg-exit-shaft", "svg-exit-head", layout.exitArrow.x, layout.exitArrow.yStart, layout.exitArrow.yEnd);
 
-        // Resaltar celda objetivo (Salida)
         const goalEl = document.getElementById("svg-goal-cell");
-        if (goalEl) {
-          const pad = layout.cellSize * 0.14;
-          const gx = layout.originX + (maze.cols - 1) * layout.cellSize + pad;
-          const gy = layout.originY + (maze.rows - 1) * layout.cellSize + pad;
-          const gw = Math.max(2, layout.cellSize - pad * 2);
-          goalEl.setAttribute("x", gx.toFixed(2));
-          goalEl.setAttribute("y", gy.toFixed(2));
-          goalEl.setAttribute("width", gw.toFixed(2));
-          goalEl.setAttribute("height", gw.toFixed(2));
-        }
+        const pad = layout.cellSize * 0.14;
+        goalEl.setAttribute("x", (layout.originX + (maze.cols - 1) * layout.cellSize + pad).toFixed(2));
+        goalEl.setAttribute("y", (layout.originY + (maze.rows - 1) * layout.cellSize + pad).toFixed(2));
+        goalEl.setAttribute("width", Math.max(2, layout.cellSize - pad * 2).toFixed(2));
+        goalEl.setAttribute("height", Math.max(2, layout.cellSize - pad * 2).toFixed(2));
 
-        const pathParts = new Array(segments.length);
+        const parts = new Array(segments.length);
         for (let i = 0; i < segments.length; i++) {
           const s = segments[i];
-          const x1 = (layout.originX + s.x1 * layout.cellSize).toFixed(2);
-          const y1 = (layout.originY + s.y1 * layout.cellSize).toFixed(2);
-          const x2 = (layout.originX + s.x2 * layout.cellSize).toFixed(2);
-          const y2 = (layout.originY + s.y2 * layout.cellSize).toFixed(2);
-          pathParts[i] = `M${x1} ${y1}L${x2} ${y2}`;
+          parts[i] = `M${(layout.originX + s.x1 * layout.cellSize).toFixed(2)} ${(layout.originY + s.y1 * layout.cellSize).toFixed(2)}L${(layout.originX + s.x2 * layout.cellSize).toFixed(2)} ${(layout.originY + s.y2 * layout.cellSize).toFixed(2)}`;
         }
-
         const wallsEl = document.getElementById("svg-walls");
-        if (wallsEl) {
-          wallsEl.setAttribute("stroke-width", String(maze.difficulty.wallWidthPt));
-          wallsEl.setAttribute("d", pathParts.join(""));
-        }
+        wallsEl.setAttribute("stroke-width", String(maze.difficulty.wallWidthPt));
+        wallsEl.setAttribute("d", parts.join(""));
       }
 
-      function renderUserTrail() {
-        const layout = state.layout;
+      function renderMazeTrail() {
+        const layout = mazeState.layout;
         const userPathEl = document.getElementById("svg-user-path");
         const tipDotEl = document.getElementById("svg-tip-dot");
         const tipHaloEl = document.getElementById("svg-tip-halo");
@@ -845,115 +2406,69 @@
         const strokeW = Math.max(2.6, Math.min(9.5, layout.cellSize * 0.42));
         const dotR = Math.max(3.2, Math.min(7.5, layout.cellSize * 0.3));
 
-        if (userPathEl) {
-          userPathEl.setAttribute("stroke-width", strokeW.toFixed(2));
-          userPathEl.setAttribute("stroke", state.solved ? "#10b981" : "#0ea5e9");
+        userPathEl.setAttribute("stroke-width", strokeW.toFixed(2));
+        userPathEl.setAttribute("stroke", mazeState.solved ? "#10b981" : "#0ea5e9");
 
-          if (state.path.length <= 1) {
-            // Mostrar pequeño trazo de entrada hacia la primera celda
-            const c0 = cellCenterPt(0);
-            const entryTopY = layout.originY;
-            userPathEl.setAttribute("d", `M${c0.x.toFixed(2)} ${entryTopY.toFixed(2)}L${c0.x.toFixed(2)} ${c0.y.toFixed(2)}`);
-          } else {
-            const parts = new Array(state.path.length + 1);
-            const c0 = cellCenterPt(state.path[0]);
-            parts[0] = `M${c0.x.toFixed(2)} ${layout.originY.toFixed(2)}`;
-            for (let i = 0; i < state.path.length; i++) {
-              const pt = cellCenterPt(state.path[i]);
-              parts[i + 1] = `L${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`;
-            }
-            if (state.solved) {
-              const lastPt = cellCenterPt(state.path[state.path.length - 1]);
-              parts.push(`L${lastPt.x.toFixed(2)} ${(layout.originY + layout.mazeH).toFixed(2)}`);
-            }
-            userPathEl.setAttribute("d", parts.join(""));
+        const c0 = mazeCellCenter(mazeState.path[0]);
+        if (mazeState.path.length <= 1) {
+          userPathEl.setAttribute("d", `M${c0.x.toFixed(2)} ${layout.originY.toFixed(2)}L${c0.x.toFixed(2)} ${c0.y.toFixed(2)}`);
+        } else {
+          const parts = [`M${c0.x.toFixed(2)} ${layout.originY.toFixed(2)}`];
+          for (let i = 0; i < mazeState.path.length; i++) {
+            const pt = mazeCellCenter(mazeState.path[i]);
+            parts.push(`L${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`);
           }
+          if (mazeState.solved) {
+            const lastPt = mazeCellCenter(mazeState.path[mazeState.path.length - 1]);
+            parts.push(`L${lastPt.x.toFixed(2)} ${(layout.originY + layout.mazeH).toFixed(2)}`);
+          }
+          userPathEl.setAttribute("d", parts.join(""));
         }
 
-        const tipCell = state.path[state.path.length - 1];
-        const tipPt = cellCenterPt(tipCell);
+        const tipPt = mazeCellCenter(mazeState.path[mazeState.path.length - 1]);
+        tipDotEl.setAttribute("cx", tipPt.x.toFixed(2));
+        tipDotEl.setAttribute("cy", tipPt.y.toFixed(2));
+        tipDotEl.setAttribute("r", dotR.toFixed(2));
+        tipHaloEl.setAttribute("cx", tipPt.x.toFixed(2));
+        tipHaloEl.setAttribute("cy", tipPt.y.toFixed(2));
+        tipHaloEl.setAttribute("r", (dotR * 2.1).toFixed(2));
 
-        if (tipDotEl) {
-          tipDotEl.setAttribute("cx", tipPt.x.toFixed(2));
-          tipDotEl.setAttribute("cy", tipPt.y.toFixed(2));
-          tipDotEl.setAttribute("r", dotR.toFixed(2));
-          tipDotEl.setAttribute("fill", state.solved ? "#059669" : "#0284c7");
-        }
-        if (tipHaloEl) {
-          tipHaloEl.setAttribute("cx", tipPt.x.toFixed(2));
-          tipHaloEl.setAttribute("cy", tipPt.y.toFixed(2));
-          tipHaloEl.setAttribute("r", (dotR * 2.1).toFixed(2));
-          tipHaloEl.setAttribute("fill", state.solved ? "#10b981" : "#0ea5e9");
-        }
-
-        const stepsEl = document.getElementById("steps-label");
-        if (stepsEl) {
-          stepsEl.textContent = String(Math.max(0, state.path.length - 1));
-        }
-
-        updateCameraViewBox(tipPt);
+        document.getElementById("maze-steps").textContent = String(Math.max(0, mazeState.path.length - 1));
+        updateMazeCamera(tipPt);
       }
 
-      function updateCameraViewBox(focusPt) {
+      function updateMazeCamera(focusPt) {
         const svg = document.getElementById("maze-svg");
-        if (!svg) return;
-
-        if (!state.zoomActive) {
-          state.viewBox = { x: 0, y: 0, w: PAGE_WIDTH_PT, h: PAGE_HEIGHT_PT };
+        if (!mazeState.zoomActive) {
+          mazeState.viewBox = { x: 0, y: 0, w: PAGE_WIDTH_PT, h: PAGE_HEIGHT_PT };
         } else {
-          const zoomFactor = 2.15;
-          const vw = PAGE_WIDTH_PT / zoomFactor;
-          const vh = PAGE_HEIGHT_PT / zoomFactor;
-          let vx = focusPt.x - vw / 2;
-          let vy = focusPt.y - vh / 2;
-          vx = Math.max(0, Math.min(PAGE_WIDTH_PT - vw, vx));
-          vy = Math.max(0, Math.min(PAGE_HEIGHT_PT - vh, vy));
-          state.viewBox = { x: vx, y: vy, w: vw, h: vh };
+          const z = 2.15;
+          const vw = PAGE_WIDTH_PT / z, vh = PAGE_HEIGHT_PT / z;
+          const vx = Math.max(0, Math.min(PAGE_WIDTH_PT - vw, focusPt.x - vw / 2));
+          const vy = Math.max(0, Math.min(PAGE_HEIGHT_PT - vh, focusPt.y - vh / 2));
+          mazeState.viewBox = { x: vx, y: vy, w: vw, h: vh };
         }
-
-        const vb = state.viewBox;
+        const vb = mazeState.viewBox;
         svg.setAttribute("viewBox", `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
       }
 
-      function formatTime(sec) {
-        const mins = Math.floor(sec / 60);
-        const rem = sec % 60;
-        return String(mins).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
+      function fmtSeconds(sec) {
+        return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
       }
 
-      function ensureTimerStarted() {
-        if (state.startedAtMs !== null || state.solved) return;
-        state.startedAtMs = Date.now();
-        state.timerHandle = setInterval(function () {
-          if (state.solved || state.startedAtMs === null) return;
-          state.elapsedSec = Math.floor((Date.now() - state.startedAtMs) / 1000);
-          const lbl = document.getElementById("timer-label");
-          if (lbl) lbl.textContent = formatTime(state.elapsedSec);
+      function ensureMazeTimer() {
+        if (mazeState.startedAtMs !== null || mazeState.solved) return;
+        mazeState.startedAtMs = Date.now();
+        mazeState.timerHandle = setInterval(function () {
+          if (mazeState.solved || mazeState.startedAtMs === null) return;
+          mazeState.elapsedSec = Math.floor((Date.now() - mazeState.startedAtMs) / 1000);
+          document.getElementById("maze-timer").textContent = fmtSeconds(mazeState.elapsedSec);
         }, 500);
       }
 
-      function stopAndResetTimer() {
-        if (state.timerHandle) {
-          clearInterval(state.timerHandle);
-          state.timerHandle = null;
-        }
-        state.startedAtMs = null;
-        state.elapsedSec = 0;
-        const lbl = document.getElementById("timer-label");
-        if (lbl) lbl.textContent = "00:00";
-      }
-
-      /**
-       * Busca un camino corto abierto (sin atravesar paredes) de longitud <= maxSteps
-       * entre startCell y targetCell usando BFS acotado.
-       */
-      function findShortCorridorPath(startCell, targetCell, maxSteps) {
+      function findShortCorridor(startCell, targetCell, maxSteps) {
         if (startCell === targetCell) return [];
-        const maze = state.maze;
-        const cols = maze.cols;
-        const rows = maze.rows;
-        const walls = maze.walls;
-
+        const cols = mazeState.maze.cols, rows = mazeState.maze.rows, walls = mazeState.maze.walls;
         const queue = [startCell];
         const depthMap = new Map();
         const parentMap = new Map();
@@ -964,28 +2479,21 @@
           const u = queue[head++];
           const d = depthMap.get(u);
           if (d >= maxSteps) continue;
+          const ux = u % cols, uy = (u / cols) | 0, w = walls[u];
+          const cands = [];
+          if (uy > 0 && !(w & TOP)) cands.push(u - cols);
+          if (ux < cols - 1 && !(w & RIGHT)) cands.push(u + 1);
+          if (uy < rows - 1 && !(w & BOTTOM)) cands.push(u + cols);
+          if (ux > 0 && !(w & LEFT)) cands.push(u - 1);
 
-          const ux = u % cols;
-          const uy = (u / cols) | 0;
-          const w = walls[u];
-
-          const candidates = [];
-          if (uy > 0 && !(w & TOP)) candidates.push(u - cols);
-          if (ux < cols - 1 && !(w & RIGHT)) candidates.push(u + 1);
-          if (uy < rows - 1 && !(w & BOTTOM)) candidates.push(u + cols);
-          if (ux > 0 && !(w & LEFT)) candidates.push(u - 1);
-
-          for (let i = 0; i < candidates.length; i++) {
-            const v = candidates[i];
+          for (let i = 0; i < cands.length; i++) {
+            const v = cands[i];
             if (depthMap.has(v)) continue;
             parentMap.set(v, u);
             if (v === targetCell) {
               const steps = [];
               let cur = v;
-              while (cur !== startCell) {
-                steps.push(cur);
-                cur = parentMap.get(cur);
-              }
+              while (cur !== startCell) { steps.push(cur); cur = parentMap.get(cur); }
               steps.reverse();
               return steps;
             }
@@ -993,207 +2501,170 @@
             queue.push(v);
           }
         }
-
         return null;
       }
 
-      function stepToAdjacentCell(nextCell) {
-        if (state.solved) return false;
-        const len = state.path.length;
-        const tip = state.path[len - 1];
+      function stepMazeTo(nextCell) {
+        if (mazeState.solved) return false;
+        const len = mazeState.path.length;
+        const tip = mazeState.path[len - 1];
         if (nextCell === tip) return false;
 
-        ensureTimerStarted();
+        ensureMazeTimer();
 
-        // Si retrocede a la celda inmediatamente anterior, deshacer limpio
-        if (len >= 2 && nextCell === state.path[len - 2]) {
-          const removed = state.path.pop();
-          state.inPathIndex[removed] = -1;
+        if (len >= 2 && nextCell === mazeState.path[len - 2]) {
+          mazeState.inPathIndex[mazeState.path.pop()] = -1;
           return true;
         }
-
-        // Si toca una celda previa de su propio camino, rebobinar hasta ahí
-        const existingIdx = state.inPathIndex[nextCell];
+        const existingIdx = mazeState.inPathIndex[nextCell];
         if (existingIdx !== -1) {
-          while (state.path.length - 1 > existingIdx) {
-            const rem = state.path.pop();
-            state.inPathIndex[rem] = -1;
+          while (mazeState.path.length - 1 > existingIdx) {
+            mazeState.inPathIndex[mazeState.path.pop()] = -1;
           }
           return true;
         }
 
-        // Avanzar a nueva celda
-        state.inPathIndex[nextCell] = state.path.length;
-        state.path.push(nextCell);
+        mazeState.inPathIndex[nextCell] = mazeState.path.length;
+        mazeState.path.push(nextCell);
 
-        // Verificar llegada a la Salida
-        const goalCell = state.maze.cols * state.maze.rows - 1;
-        if (nextCell === goalCell) {
-          onMazeSolved();
+        if (nextCell === mazeState.maze.cols * mazeState.maze.rows - 1) {
+          mazeState.solved = true;
+          mazeState.isDragging = false;
+          if (mazeState.startedAtMs !== null) {
+            mazeState.elapsedSec = Math.max(1, Math.floor((Date.now() - mazeState.startedAtMs) / 1000));
+          }
+          if (mazeState.timerHandle) { clearInterval(mazeState.timerHandle); mazeState.timerHandle = null; }
+          document.getElementById("maze-timer").textContent = fmtSeconds(mazeState.elapsedSec);
+          document.getElementById("maze-result-sub").textContent =
+            `Tiempo: ${fmtSeconds(mazeState.elapsedSec)} · ${mazeState.path.length - 1} pasos`;
+          document.getElementById("maze-result").classList.add("visible");
+          if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+            try { navigator.vibrate([35, 50, 80]); } catch (_) {}
+          }
         }
         return true;
       }
 
-      function onMazeSolved() {
-        state.solved = true;
-        state.isDragging = false;
-        if (state.startedAtMs !== null) {
-          state.elapsedSec = Math.max(1, Math.floor((Date.now() - state.startedAtMs) / 1000));
-        }
-        if (state.timerHandle) {
-          clearInterval(state.timerHandle);
-          state.timerHandle = null;
-        }
-
-        const lbl = document.getElementById("timer-label");
-        if (lbl) lbl.textContent = formatTime(state.elapsedSec);
-
-        const banner = document.getElementById("win-banner");
-        const statsTxt = document.getElementById("win-stats-text");
-        if (statsTxt) {
-          statsTxt.textContent = `Tiempo: ${formatTime(state.elapsedSec)} · ${state.path.length - 1} pasos (${state.maze.difficulty.label})`;
-        }
-        if (banner) {
-          banner.classList.add("visible");
-        }
-
-        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-          try { navigator.vibrate([35, 50, 80]); } catch (_) {}
-        }
-      }
-
-      function clientPointToCell(clientX, clientY) {
+      function mazePointToCell(clientX, clientY) {
         const svg = document.getElementById("maze-svg");
-        if (!svg || !state.layout || !state.maze) return -1;
-
         const rect = svg.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return -1;
-
-        const vb = state.viewBox;
+        const vb = mazeState.viewBox;
         const svgX = vb.x + ((clientX - rect.left) / rect.width) * vb.w;
         const svgY = vb.y + ((clientY - rect.top) / rect.height) * vb.h;
-
-        const relX = svgX - state.layout.originX;
-        const relY = svgY - state.layout.originY;
-
-        // Permitir un pequeño margen alrededor del borde del laberinto mientras se arrastra
-        const margin = state.layout.cellSize * 1.2;
-        if (
-          relX < -margin ||
-          relY < -margin ||
-          relX > state.layout.mazeW + margin ||
-          relY > state.layout.mazeH + margin
-        ) {
+        const relX = svgX - mazeState.layout.originX;
+        const relY = svgY - mazeState.layout.originY;
+        const margin = mazeState.layout.cellSize * 1.2;
+        if (relX < -margin || relY < -margin || relX > mazeState.layout.mazeW + margin || relY > mazeState.layout.mazeH + margin) {
           return -1;
         }
-
-        let gx = Math.floor(relX / state.layout.cellSize);
-        let gy = Math.floor(relY / state.layout.cellSize);
-        gx = Math.max(0, Math.min(state.maze.cols - 1, gx));
-        gy = Math.max(0, Math.min(state.maze.rows - 1, gy));
-
-        return gy * state.maze.cols + gx;
+        const gx = Math.max(0, Math.min(mazeState.maze.cols - 1, Math.floor(relX / mazeState.layout.cellSize)));
+        const gy = Math.max(0, Math.min(mazeState.maze.rows - 1, Math.floor(relY / mazeState.layout.cellSize)));
+        return gy * mazeState.maze.cols + gx;
       }
 
-      function handlePointerTouchCell(targetCell, isInitialDown) {
-        if (targetCell < 0 || state.solved) return;
-
-        const tip = state.path[state.path.length - 1];
-        const maxReach = state.maze.difficulty.reachSteps;
-
-        // 1. Intentar avanzar/retroceder desde la punta actual por pasillos abiertos
-        const stepsFromTip = findShortCorridorPath(tip, targetCell, maxReach);
-        if (stepsFromTip !== null) {
+      function handleMazeTouch(targetCell, isDown) {
+        if (targetCell < 0 || mazeState.solved) return;
+        const tip = mazeState.path[mazeState.path.length - 1];
+        const steps = findShortCorridor(tip, targetCell, mazeState.maze.difficulty.reachSteps);
+        if (steps !== null) {
           let changed = false;
-          for (let i = 0; i < stepsFromTip.length; i++) {
-            if (stepToAdjacentCell(stepsFromTip[i])) changed = true;
+          for (let i = 0; i < steps.length; i++) {
+            if (stepMazeTo(steps[i])) changed = true;
           }
-          if (changed) renderUserTrail();
+          if (changed) renderMazeTrail();
           return;
         }
-
-        // 2. Si el usuario toca directamente una bifurcación previa de su propio trazo azul al iniciar el toque,
-        // rebobinar hasta ese punto para que pueda tomar otra ruta fácilmente
-        if (isInitialDown && state.inPathIndex[targetCell] !== -1) {
-          ensureTimerStarted();
-          const targetIdx = state.inPathIndex[targetCell];
-          while (state.path.length - 1 > targetIdx) {
-            const rem = state.path.pop();
-            state.inPathIndex[rem] = -1;
+        if (isDown && mazeState.inPathIndex[targetCell] !== -1) {
+          ensureMazeTimer();
+          const idx = mazeState.inPathIndex[targetCell];
+          while (mazeState.path.length - 1 > idx) {
+            mazeState.inPathIndex[mazeState.path.pop()] = -1;
           }
-          renderUserTrail();
+          renderMazeTrail();
         }
       }
 
-      function clearUserPath() {
-        if (!state.maze) return;
-        state.solved = false;
-        state.path = [0];
-        state.inPathIndex = new Int32Array(state.maze.cols * state.maze.rows);
-        state.inPathIndex.fill(-1);
-        state.inPathIndex[0] = 0;
-
-        const banner = document.getElementById("win-banner");
-        if (banner) banner.classList.remove("visible");
-
-        stopAndResetTimer();
-        renderUserTrail();
+      function clearMazePath() {
+        mazeState.solved = false;
+        mazeState.path = [0];
+        mazeState.inPathIndex = new Int32Array(mazeState.maze.cols * mazeState.maze.rows);
+        mazeState.inPathIndex.fill(-1);
+        mazeState.inPathIndex[0] = 0;
+        if (mazeState.timerHandle) { clearInterval(mazeState.timerHandle); mazeState.timerHandle = null; }
+        mazeState.startedAtMs = null;
+        mazeState.elapsedSec = 0;
+        document.getElementById("maze-timer").textContent = "00:00";
+        document.getElementById("maze-result").classList.remove("visible");
+        renderMazeTrail();
       }
 
-      function startNewMaze() {
-        state.maze = generateMaze(state.difficulty);
-        state.layout = computeLetterLayout(state.maze);
-        renderMazeStaticWalls();
-        clearUserPath();
+      function initMazeGame() {
+        mazeState.maze = generateMaze(mazeState.difficulty);
+        mazeState.layout = computeLetterLayout(mazeState.maze);
+        renderMazeWalls();
+        clearMazePath();
       }
 
-      function setDifficulty(newDiff) {
-        if (!DIFFICULTY_CONFIG[newDiff]) return;
-        state.difficulty = newDiff;
-
-        const btns = document.querySelectorAll(".seg-btn");
-        for (let i = 0; i < btns.length; i++) {
-          const b = btns[i];
-          const active = b.getAttribute("data-difficulty") === newDiff;
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-checked", active ? "true" : "false");
+      const mazeSvg = document.getElementById("maze-svg");
+      mazeSvg.addEventListener("pointerdown", function (e) {
+        if (mazeState.solved) return;
+        e.preventDefault();
+        mazeState.isDragging = true;
+        mazeState.activePointerId = e.pointerId;
+        if (typeof mazeSvg.setPointerCapture === "function") {
+          try { mazeSvg.setPointerCapture(e.pointerId); } catch (_) {}
         }
-
-        startNewMaze();
-      }
-
-      function toggleZoom() {
-        state.zoomActive = !state.zoomActive;
-        const btn = document.getElementById("btn-zoom");
-        if (btn) {
-          btn.classList.toggle("active-toggle", state.zoomActive);
-          btn.setAttribute("aria-pressed", state.zoomActive ? "true" : "false");
+        handleMazeTouch(mazePointToCell(e.clientX, e.clientY), true);
+      });
+      mazeSvg.addEventListener("pointermove", function (e) {
+        if (!mazeState.isDragging || mazeState.activePointerId !== e.pointerId) return;
+        e.preventDefault();
+        handleMazeTouch(mazePointToCell(e.clientX, e.clientY), false);
+      });
+      const endMazeDrag = function (e) {
+        if (mazeState.activePointerId === e.pointerId) {
+          mazeState.isDragging = false;
+          mazeState.activePointerId = null;
         }
-        const tipPt = cellCenterPt(state.path[state.path.length - 1]);
-        updateCameraViewBox(tipPt);
-      }
+      };
+      mazeSvg.addEventListener("pointerup", endMazeDrag);
+      mazeSvg.addEventListener("pointercancel", endMazeDrag);
 
-      // --- Exportador PDF Tamaño Carta Vectorial (612 x 792 pt) ---
+      document.querySelectorAll("[data-maze-diff]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          mazeState.difficulty = this.getAttribute("data-maze-diff");
+          document.querySelectorAll("[data-maze-diff]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          initMazeGame();
+        });
+      });
+
+      document.getElementById("btn-maze-clear").addEventListener("click", clearMazePath);
+      document.getElementById("btn-maze-new").addEventListener("click", initMazeGame);
+      document.getElementById("btn-maze-win-next").addEventListener("click", initMazeGame);
+      document.getElementById("btn-maze-zoom").addEventListener("click", function () {
+        mazeState.zoomActive = !mazeState.zoomActive;
+        this.classList.toggle("accent", mazeState.zoomActive);
+        updateMazeCamera(mazeCellCenter(mazeState.path[mazeState.path.length - 1]));
+      });
+
+      // Exportador PDF Tamaño Carta (612 x 792 pt)
       function pdfEscapeWinAnsi(text) {
         let out = "";
         for (let i = 0; i < text.length; i++) {
           const code = text.charCodeAt(i);
-          if (code === 0x28 || code === 0x29 || code === 0x5c) {
-            out += "\\" + text[i];
-          } else if (code >= 32 && code <= 126) {
-            out += text[i];
-          } else if (code <= 255) {
-            out += "\\" + code.toString(8).padStart(3, "0");
-          } else {
-            out += "?";
-          }
+          if (code === 0x28 || code === 0x29 || code === 0x5c) out += "\\" + text[i];
+          else if (code >= 32 && code <= 126) out += text[i];
+          else if (code <= 255) out += "\\" + code.toString(8).padStart(3, "0");
+          else out += "?";
         }
         return out;
       }
 
       function measureHelveticaWidth(text, fontSize) {
-        const narrow = "ijlI1|.,:;'! ";
-        const wide = "MW@#%&";
+        const narrow = "ijlI1|.,:;'! ", wide = "MW@#%&";
         let units = 0;
         for (let i = 0; i < text.length; i++) {
           const ch = text[i];
@@ -1205,17 +2676,6 @@
         return (units / 1000) * fontSize;
       }
 
-      function appendDownArrowPdfOps(ops, x, yStartTop, yEndTop, fmt, pdfY) {
-        const headLen = 4.2;
-        const headHalfW = 3.0;
-        ops.push("1.3 w");
-        ops.push("0 J");
-        ops.push(`${fmt(x)} ${fmt(pdfY(yStartTop))} m ${fmt(x)} ${fmt(pdfY(yEndTop - headLen * 0.6))} l S`);
-        const tipY = pdfY(yEndTop);
-        const baseY = pdfY(yEndTop - headLen);
-        ops.push(`${fmt(x)} ${fmt(tipY)} m ${fmt(x - headHalfW)} ${fmt(baseY)} l ${fmt(x + headHalfW)} ${fmt(baseY)} l h f`);
-      }
-
       function buildLetterPdfBytes(maze) {
         const layout = computeLetterLayout(maze);
         const segments = extractMergedWallSegments(maze);
@@ -1224,185 +2684,110 @@
         const ops = [];
 
         ops.push("0 0 0 rg");
-        ops.push("BT /F2 15 Tf");
-        ops.push(`${fmt(layout.originX)} ${fmt(pdfY(layout.headerBaselineY))} Td`);
-        ops.push(`(${pdfEscapeWinAnsi("LABERINTO")}) Tj ET`);
-
+        ops.push(`BT /F2 15 Tf ${fmt(layout.originX)} ${fmt(pdfY(layout.headerBaselineY))} Td (${pdfEscapeWinAnsi("LABERINTO")}) Tj ET`);
         const metaText = `Dificultad: ${maze.difficulty.label} (${maze.cols}x${maze.rows})  |  ID #${maze.id}`;
-        const metaWidth = measureHelveticaWidth(metaText, 10.5);
+        const metaW = measureHelveticaWidth(metaText, 10.5);
         ops.push("0.2 0.25 0.33 rg");
-        ops.push("BT /F1 10.5 Tf");
-        ops.push(`${fmt(layout.originX + layout.mazeW - metaWidth)} ${fmt(pdfY(layout.headerBaselineY))} Td`);
-        ops.push(`(${pdfEscapeWinAnsi(metaText)}) Tj ET`);
+        ops.push(`BT /F1 10.5 Tf ${fmt(layout.originX + layout.mazeW - metaW)} ${fmt(pdfY(layout.headerBaselineY))} Td (${pdfEscapeWinAnsi(metaText)}) Tj ET`);
 
         const divY = pdfY(layout.headerBaselineY + 8);
-        ops.push("0.78 0.82 0.88 RG 0.6 w 0 J");
-        ops.push(`${fmt(layout.originX)} ${fmt(divY)} m ${fmt(layout.originX + layout.mazeW)} ${fmt(divY)} l S`);
+        ops.push(`0.78 0.82 0.88 RG 0.6 w 0 J ${fmt(layout.originX)} ${fmt(divY)} m ${fmt(layout.originX + layout.mazeW)} ${fmt(divY)} l S`);
 
         ops.push("0 0 0 rg 0 0 0 RG");
-        const entryW = measureHelveticaWidth("ENTRADA", 7.5) * 1.05;
-        ops.push(`BT /F2 7.5 Tf ${fmt(layout.entryArrow.x - entryW / 2)} ${fmt(pdfY(layout.entryArrow.labelY))} Td (ENTRADA) Tj ET`);
-        appendDownArrowPdfOps(ops, layout.entryArrow.x, layout.entryArrow.yStart, layout.entryArrow.yEnd, fmt, pdfY);
-        appendDownArrowPdfOps(ops, layout.exitArrow.x, layout.exitArrow.yStart, layout.exitArrow.yEnd, fmt, pdfY);
-        const exitW = measureHelveticaWidth("SALIDA", 7.5) * 1.05;
-        ops.push(`BT /F2 7.5 Tf ${fmt(layout.exitArrow.x - exitW / 2)} ${fmt(pdfY(layout.exitArrow.labelY))} Td (SALIDA) Tj ET`);
+        const ew = measureHelveticaWidth("ENTRADA", 7.5) * 1.05;
+        ops.push(`BT /F2 7.5 Tf ${fmt(layout.entryArrow.x - ew / 2)} ${fmt(pdfY(layout.entryArrow.labelY))} Td (ENTRADA) Tj ET`);
+        const sw = measureHelveticaWidth("SALIDA", 7.5) * 1.05;
+        ops.push(`BT /F2 7.5 Tf ${fmt(layout.exitArrow.x - sw / 2)} ${fmt(pdfY(layout.exitArrow.labelY))} Td (SALIDA) Tj ET`);
+
+        const drawArr = function (ax, y1, y2) {
+          ops.push(`1.3 w 0 J ${fmt(ax)} ${fmt(pdfY(y1))} m ${fmt(ax)} ${fmt(pdfY(y2 - 2.5))} l S`);
+          ops.push(`${fmt(ax)} ${fmt(pdfY(y2))} m ${fmt(ax - 3)} ${fmt(pdfY(y2 - 4.2))} l ${fmt(ax + 3)} ${fmt(pdfY(y2 - 4.2))} l h f`);
+        };
+        drawArr(layout.entryArrow.x, layout.entryArrow.yStart, layout.entryArrow.yEnd);
+        drawArr(layout.exitArrow.x, layout.exitArrow.yStart, layout.exitArrow.yEnd);
 
         ops.push(`0 0 0 RG ${fmt(maze.difficulty.wallWidthPt)} w 2 J`);
         for (let i = 0; i < segments.length; i++) {
           const s = segments[i];
-          const x1 = layout.originX + s.x1 * layout.cellSize;
-          const y1 = pdfY(layout.originY + s.y1 * layout.cellSize);
-          const x2 = layout.originX + s.x2 * layout.cellSize;
-          const y2 = pdfY(layout.originY + s.y2 * layout.cellSize);
-          ops.push(`${fmt(x1)} ${fmt(y1)} m ${fmt(x2)} ${fmt(y2)} l`);
+          ops.push(`${fmt(layout.originX + s.x1 * layout.cellSize)} ${fmt(pdfY(layout.originY + s.y1 * layout.cellSize))} m ${fmt(layout.originX + s.x2 * layout.cellSize)} ${fmt(pdfY(layout.originY + s.y2 * layout.cellSize))} l`);
         }
         ops.push("S");
 
-        const contentStream = ops.join("\n") + "\n";
+        const stream = ops.join("\n") + "\n";
         const objects = [
           "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
           "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
           `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH_PT} ${PAGE_HEIGHT_PT}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n`,
           "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
           "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
-          `6 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`
+          `6 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`
         ];
 
         let pdf = "%PDF-1.4\n";
         const offsets = [0];
-        for (let i = 0; i < objects.length; i++) {
-          offsets.push(pdf.length);
-          pdf += objects[i];
-        }
+        for (let i = 0; i < objects.length; i++) { offsets.push(pdf.length); pdf += objects[i]; }
         const xrefStart = pdf.length;
-        const totalObjs = objects.length + 1;
-        pdf += `xref\n0 ${totalObjs}\n0000000000 65535 f \n`;
-        for (let i = 1; i < totalObjs; i++) {
-          pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
-        }
-        pdf += `trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
-
+        pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+        pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
         return new TextEncoder().encode(pdf);
       }
 
-      function downloadPdf() {
-        if (!state.maze) return;
-        const bytes = buildLetterPdfBytes(state.maze);
+      document.getElementById("btn-maze-pdf").addEventListener("click", function () {
+        if (!mazeState.maze) return;
+        const bytes = buildLetterPdfBytes(mazeState.maze);
         const blob = new Blob([bytes], { type: "application/pdf" });
         const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `laberinto-${state.maze.difficulty.key}-${state.maze.id}.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `laberinto-${mazeState.maze.difficulty.key}-${mazeState.maze.id}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-      }
+      });
 
-      // --- Eventos táctiles / puntero y teclado ---
-      const svgEl = document.getElementById("maze-svg");
-      if (svgEl) {
-        svgEl.addEventListener("pointerdown", function (e) {
-          if (state.solved) return;
-          e.preventDefault();
-          state.isDragging = true;
-          state.activePointerId = e.pointerId;
-          if (typeof svgEl.setPointerCapture === "function") {
-            try { svgEl.setPointerCapture(e.pointerId); } catch (_) {}
-          }
-          const cell = clientPointToCell(e.clientX, e.clientY);
-          handlePointerTouchCell(cell, true);
-        });
-
-        svgEl.addEventListener("pointermove", function (e) {
-          if (!state.isDragging || state.activePointerId !== e.pointerId) return;
-          e.preventDefault();
-          const cell = clientPointToCell(e.clientX, e.clientY);
-          handlePointerTouchCell(cell, false);
-        });
-
-        const endDrag = function (e) {
-          if (state.activePointerId === e.pointerId) {
-            state.isDragging = false;
-            state.activePointerId = null;
-          }
-        };
-        svgEl.addEventListener("pointerup", endDrag);
-        svgEl.addEventListener("pointercancel", endDrag);
-      }
-
-      // Soporte de teclado para jugar también desde PC (Flechas / WASD)
+      // Teclado físico opcional para Ahorcado o Laberinto en computador
       window.addEventListener("keydown", function (e) {
-        if (!state.maze || state.solved) return;
-        const keyMap = {
-          ArrowUp: TOP, w: TOP, W: TOP,
-          ArrowRight: RIGHT, d: RIGHT, D: RIGHT,
-          ArrowDown: BOTTOM, s: BOTTOM, S: BOTTOM,
-          ArrowLeft: LEFT, a: LEFT, A: LEFT
-        };
-        const dir = keyMap[e.key];
-        if (!dir) return;
-        e.preventDefault();
-
-        const tip = state.path[state.path.length - 1];
-        const w = state.maze.walls[tip];
-        if ((w & dir) !== 0) return;
-
-        const cols = state.maze.cols;
-        let next = tip;
-        if (dir === TOP && tip >= cols) next = tip - cols;
-        else if (dir === RIGHT && (tip % cols) < cols - 1) next = tip + 1;
-        else if (dir === BOTTOM && tip < cols * (state.maze.rows - 1)) next = tip + cols;
-        else if (dir === LEFT && (tip % cols) > 0) next = tip - 1;
-
-        if (next !== tip && stepToAdjacentCell(next)) {
-          renderUserTrail();
+        if (modalEl.classList.contains("visible")) return;
+        if (activeScreen === "hangman" && document.activeElement.tagName !== "INPUT") {
+          const k = e.key.toUpperCase();
+          if ((k.length === 1 && k >= "A" && k <= "Z") || k === "Ñ") {
+            guessHangmanLetter(k);
+          }
+        } else if (activeScreen === "maze" && !mazeState.solved) {
+          const map = { ArrowUp: TOP, w: TOP, W: TOP, ArrowRight: RIGHT, d: RIGHT, D: RIGHT, ArrowDown: BOTTOM, s: BOTTOM, S: BOTTOM, ArrowLeft: LEFT, a: LEFT, A: LEFT };
+          const dir = map[e.key];
+          if (!dir) return;
+          e.preventDefault();
+          const tip = mazeState.path[mazeState.path.length - 1];
+          if ((mazeState.maze.walls[tip] & dir) !== 0) return;
+          const cols = mazeState.maze.cols;
+          let next = tip;
+          if (dir === TOP && tip >= cols) next = tip - cols;
+          else if (dir === RIGHT && (tip % cols) < cols - 1) next = tip + 1;
+          else if (dir === BOTTOM && tip < cols * (mazeState.maze.rows - 1)) next = tip + cols;
+          else if (dir === LEFT && (tip % cols) > 0) next = tip - 1;
+          if (next !== tip && stepMazeTo(next)) renderMazeTrail();
         }
       });
 
-      // Botones de interfaz
-      const diffBtns = document.querySelectorAll(".seg-btn");
-      for (let i = 0; i < diffBtns.length; i++) {
-        diffBtns[i].addEventListener("click", function () {
-          setDifficulty(this.getAttribute("data-difficulty"));
-        });
-      }
-
-      const clearBtn = document.getElementById("btn-clear-path");
-      if (clearBtn) clearBtn.addEventListener("click", clearUserPath);
-
-      const zoomBtn = document.getElementById("btn-zoom");
-      if (zoomBtn) zoomBtn.addEventListener("click", toggleZoom);
-
-      const newBtn = document.getElementById("btn-new-maze");
-      if (newBtn) newBtn.addEventListener("click", startNewMaze);
-
-      const winNextBtn = document.getElementById("btn-win-next");
-      if (winNextBtn) winNextBtn.addEventListener("click", startNewMaze);
-
-      const pdfBtn = document.getElementById("btn-pdf");
-      if (pdfBtn) pdfBtn.addEventListener("click", downloadPdf);
-
-      // Instalación PWA (Android / Chrome / Edge) + Service Worker
-      let deferredInstallPrompt = null;
+      // Instalación PWA y Service Worker
+      let deferredPrompt = null;
       const installBtn = document.getElementById("btn-install");
-
       window.addEventListener("beforeinstallprompt", function (e) {
         e.preventDefault();
-        deferredInstallPrompt = e;
-        if (installBtn) installBtn.classList.add("visible");
+        deferredPrompt = e;
+        installBtn.classList.add("visible");
       });
-
-      if (installBtn) {
-        installBtn.addEventListener("click", function () {
-          if (!deferredInstallPrompt) return;
-          deferredInstallPrompt.prompt();
-          deferredInstallPrompt.userChoice.finally(function () {
-            deferredInstallPrompt = null;
-            installBtn.classList.remove("visible");
-          });
+      installBtn.addEventListener("click", function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(function () {
+          deferredPrompt = null;
+          installBtn.classList.remove("visible");
         });
-      }
+      });
 
       if (
         typeof navigator !== "undefined" &&
@@ -1412,7 +2797,13 @@
         navigator.serviceWorker.register("./sw.js").catch(function () {});
       }
 
-      startNewMaze();
+      // Inicializar todo el Hub
+      loadProfiles();
+      syncProfileLabels();
+      initDotsGame();
+      startHangmanRandom();
+      initTttGame();
+      initMazeGame();
     })();
   </script>
 </body>
