@@ -324,6 +324,9 @@
     .icon-hangman { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.4); }
     .icon-ttt { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.4); }
     .icon-maze { background: rgba(167, 139, 250, 0.18); border: 1px solid rgba(167, 139, 250, 0.4); }
+    .icon-memory { background: rgba(244, 63, 94, 0.18); border: 1px solid rgba(244, 63, 94, 0.42); }
+    .icon-c4 { background: rgba(59, 130, 246, 0.22); border: 1px solid rgba(96, 165, 250, 0.45); }
+    .icon-simon { background: rgba(234, 179, 8, 0.18); border: 1px solid rgba(250, 204, 21, 0.42); }
 
     .game-tag {
       font-size: 0.7rem;
@@ -760,6 +763,290 @@
       gap: 8px;
     }
 
+    /* --- JUEGO 5: MEMORIA DE PAREJAS --- */
+    .mem-grid {
+      width: 100%;
+      max-width: 430px;
+      margin: 2px auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .mem-card {
+      appearance: none;
+      aspect-ratio: 1 / 1.06;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: linear-gradient(145deg, #1e293b, #152033);
+      color: #f8fafc;
+      font-size: 1.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+      user-select: none;
+    }
+
+    .mem-card:active {
+      transform: scale(0.95);
+    }
+
+    .mem-card .card-back-mark {
+      font-size: 1.25rem;
+      color: #475569;
+      font-weight: 900;
+    }
+
+    .mem-card.flipped {
+      background: #273549;
+      border-color: #94a3b8;
+      transform: scale(1.02);
+    }
+
+    .mem-card.matched-1 {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+    }
+
+    .mem-card.matched-2 {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+    }
+
+    .mem-card.matched-cpu {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: #f59e0b;
+    }
+
+    .mem-owner-tag {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.65rem;
+      font-weight: 900;
+    }
+
+    /* --- JUEGO 6: CONECTA 4 --- */
+    .c4-board-wrap {
+      width: 100%;
+      max-width: 440px;
+      margin: 2px auto;
+      background: linear-gradient(180deg, #1d4ed8, #1e3a8a);
+      border: 2px solid #3b82f6;
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      user-select: none;
+    }
+
+    .c4-arrows {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .c4-col-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #dbeafe;
+      border-radius: 8px;
+      height: 26px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .c4-col-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .c4-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .c4-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background-color: #0b1325;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: visible;
+    }
+
+    @keyframes c4Drop {
+      0% { transform: translateY(var(--drop-start, -220%)); }
+      78% { transform: translateY(4%); }
+      92% { transform: translateY(-3%); }
+      100% { transform: translateY(0); }
+    }
+
+    .c4-token {
+      width: 90%;
+      height: 90%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #082f49;
+      box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+    }
+
+    .c4-token.dropping {
+      animation: c4Drop 0.34s cubic-bezier(0.25, 0.85, 0.38, 1) forwards;
+    }
+
+    .c4-token.win-token {
+      box-shadow: 0 0 0 3.5px #ffffff, 0 0 14px #fde047;
+    }
+
+    /* --- JUEGO 7: SIMÓN DICE (COLORES Y SONIDOS) --- */
+    .simon-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 0;
+    }
+
+    .simon-hud {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .simon-metric {
+      text-align: center;
+    }
+
+    .simon-metric span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .simon-metric strong {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .simon-wheel {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      background-color: #0b1120;
+      border-radius: 50%;
+      padding: 14px;
+      border: 4px solid #1e293b;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      position: relative;
+      user-select: none;
+    }
+
+    .simon-pad {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      transition: filter 0.1s ease, transform 0.08s ease, box-shadow 0.1s ease;
+      opacity: 0.72;
+    }
+
+    .simon-pad.pad-0 {
+      background-color: #10b981;
+      border-radius: 100% 16px 16px 16px;
+    }
+
+    .simon-pad.pad-1 {
+      background-color: #ef4444;
+      border-radius: 16px 100% 16px 16px;
+    }
+
+    .simon-pad.pad-2 {
+      background-color: #eab308;
+      border-radius: 16px 16px 16px 100%;
+    }
+
+    .simon-pad.pad-3 {
+      background-color: #38bdf8;
+      border-radius: 16px 16px 100% 16px;
+    }
+
+    .simon-pad.lit {
+      opacity: 1;
+      filter: brightness(1.32);
+      transform: scale(1.03);
+      box-shadow: 0 0 26px currentColor;
+    }
+
+    .simon-pad.pad-0.lit { color: #34d399; }
+    .simon-pad.pad-1.lit { color: #f87171; }
+    .simon-pad.pad-2.lit { color: #fde047; }
+    .simon-pad.pad-3.lit { color: #7dd3fc; }
+
+    .simon-center {
+      position: absolute;
+      inset: 50%;
+      transform: translate(-50%, -50%);
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background-color: #0f172a;
+      border: 5px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+    }
+
+    .simon-center-btn {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #082f49;
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .simon-prompt {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      line-height: 1.2;
+    }
+
     /* Modal para personalizar nombres e iniciales */
     .modal-backdrop {
       display: none;
@@ -886,6 +1173,39 @@
           <div>
             <h2>Puntos y Cajas</h2>
             <p>Dibuja líneas en la cuadrícula, cierra cuadrados con tu inicial y repite turno.</p>
+          </div>
+        </button>
+
+        <button type="button" class="game-card" data-open-game="memory">
+          <div class="game-card-header">
+            <div class="game-icon icon-memory" aria-hidden="true">🃏</div>
+            <span class="game-tag">Parejas por turnos</span>
+          </div>
+          <div>
+            <h2>Memoria de Parejas</h2>
+            <p>Cartas de animales, dinosaurios y espacio. ¡Quien acierta pareja repite turno!</p>
+          </div>
+        </button>
+
+        <button type="button" class="game-card" data-open-game="c4">
+          <div class="game-card-header">
+            <div class="game-icon icon-c4" aria-hidden="true">🔴</div>
+            <span class="game-tag">2 Jug. o Robot</span>
+          </div>
+          <div>
+            <h2>Conecta 4</h2>
+            <p>Toca una columna para soltar fichas con tu inicial y conecta 4 seguidas.</p>
+          </div>
+        </button>
+
+        <button type="button" class="game-card" data-open-game="simon">
+          <div class="game-card-header">
+            <div class="game-icon icon-simon" aria-hidden="true">🎵</div>
+            <span class="game-tag">Colores y Sonidos</span>
+          </div>
+          <div>
+            <h2>Simón Dice</h2>
+            <p>Repite la secuencia musical de 4 colores en solitario o duelo por turnos.</p>
           </div>
         </button>
 
@@ -1164,6 +1484,156 @@
         <button type="button" id="btn-maze-new" class="pill-btn accent" style="justify-content:center; padding:11px 6px;">Nuevo</button>
       </div>
     </section>
+
+    <!-- PANTALLA 5: MEMORIA DE PAREJAS (POR TURNOS) -->
+    <section id="screen-memory" class="screen">
+      <div class="toolbar-row">
+        <div class="seg-group" id="mem-theme-group">
+          <button type="button" class="seg-item active" data-mem-theme="animales">Animales</button>
+          <button type="button" class="seg-item" data-mem-theme="espacio">Dinos/Espacio</button>
+          <button type="button" class="seg-item" data-mem-theme="aventura">Aventura</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="seg-group" id="mem-size-group">
+          <button type="button" class="seg-item active" data-mem-pairs="6">12 Cartas</button>
+          <button type="button" class="seg-item" data-mem-pairs="8">16 Cartas</button>
+          <button type="button" class="seg-item" data-mem-pairs="10">20 Cartas</button>
+        </div>
+        <div class="seg-group" id="mem-mode-group">
+          <button type="button" class="seg-item active" data-mem-mode="2p">2 Jugadores</button>
+          <button type="button" class="seg-item" data-mem-mode="cpu">vs Robot</button>
+        </div>
+      </div>
+
+      <div class="turn-bar">
+        <div id="mem-turn-p1" class="turn-player active-turn">
+          <div id="mem-p1-badge" class="mini-badge" style="background:#38bdf8;">P</div>
+          <div class="turn-info">
+            <div id="mem-p1-name" class="turn-name">Papá</div>
+            <div id="mem-p1-score" class="turn-score">0</div>
+          </div>
+        </div>
+
+        <div id="mem-status-msg" class="turn-status-msg">Voltea 2 cartas</div>
+
+        <div id="mem-turn-p2" class="turn-player p2-side">
+          <div id="mem-p2-badge" class="mini-badge" style="background:#10b981;">H</div>
+          <div class="turn-info">
+            <div id="mem-p2-name" class="turn-name">Hijo</div>
+            <div id="mem-p2-score" class="turn-score">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mem-result" class="result-card">
+        <div class="result-text">
+          <h3 id="mem-result-title">¡Todas las parejas!</h3>
+          <p id="mem-result-sub"></p>
+        </div>
+        <button type="button" id="btn-mem-restart" class="pill-btn accent">Otra partida</button>
+      </div>
+
+      <div id="mem-grid" class="mem-grid" aria-label="Tablero de cartas de memoria"></div>
+    </section>
+
+    <!-- PANTALLA 6: CONECTA 4 (4 EN LÍNEA) -->
+    <section id="screen-c4" class="screen">
+      <div class="toolbar-row">
+        <div class="seg-group" id="c4-mode-group">
+          <button type="button" class="seg-item active" data-c4-mode="2p">2 Jugadores</button>
+          <button type="button" class="seg-item" data-c4-mode="cpu">vs Robot</button>
+        </div>
+        <button type="button" id="btn-c4-reset" class="pill-btn">Reiniciar tablero</button>
+      </div>
+
+      <div class="turn-bar">
+        <div id="c4-turn-p1" class="turn-player active-turn">
+          <div id="c4-p1-badge" class="mini-badge" style="background:#38bdf8;">P</div>
+          <div class="turn-info">
+            <div id="c4-p1-name" class="turn-name">Papá</div>
+          </div>
+        </div>
+
+        <div id="c4-status-msg" class="turn-status-msg">Toca una columna</div>
+
+        <div id="c4-turn-p2" class="turn-player p2-side">
+          <div id="c4-p2-badge" class="mini-badge" style="background:#10b981;">H</div>
+          <div class="turn-info">
+            <div id="c4-p2-name" class="turn-name">Hijo</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="c4-result" class="result-card">
+        <div class="result-text">
+          <h3 id="c4-result-title">¡Conecta 4!</h3>
+          <p id="c4-result-sub"></p>
+        </div>
+        <button type="button" id="btn-c4-again" class="pill-btn accent">Otra ronda</button>
+      </div>
+
+      <div class="c4-board-wrap">
+        <div id="c4-arrows" class="c4-arrows" aria-hidden="true"></div>
+        <div id="c4-grid" class="c4-grid" role="grid" aria-label="Tablero Conecta 4 de 7 columnas por 6 filas"></div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 7: SIMÓN DICE (COLORES Y SONIDOS) -->
+    <section id="screen-simon" class="screen">
+      <div class="toolbar-row">
+        <div class="seg-group" id="simon-mode-group">
+          <button type="button" class="seg-item active" data-simon-mode="solo">Solitario (Récord)</button>
+          <button type="button" class="seg-item" data-simon-mode="duel">Duelo por Turnos</button>
+        </div>
+        <button type="button" id="btn-simon-mute" class="pill-btn">Sonido 🔊</button>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="seg-group" id="simon-speed-group">
+          <button type="button" class="seg-item active" data-simon-speed="normal">Ritmo Niños</button>
+          <button type="button" class="seg-item" data-simon-speed="fast">Rápido ⚡</button>
+        </div>
+      </div>
+
+      <div id="simon-result" class="result-card warn">
+        <div class="result-text">
+          <h3 id="simon-result-title">¡Buen intento!</h3>
+          <p id="simon-result-sub"></p>
+        </div>
+        <button type="button" id="btn-simon-retry" class="pill-btn accent">Jugar de nuevo</button>
+      </div>
+
+      <div class="simon-stage">
+        <div class="simon-hud">
+          <div class="simon-metric">
+            <span>Nivel actual</span>
+            <strong id="simon-level">0</strong>
+          </div>
+          <div class="simon-metric">
+            <span id="simon-turn-caption">Estado</span>
+            <strong id="simon-turn-who" style="font-size:0.95rem; color:#f8fafc;">Listo</strong>
+          </div>
+          <div class="simon-metric">
+            <span>Mejor récord</span>
+            <strong id="simon-best" style="color:#10b981;">0</strong>
+          </div>
+        </div>
+
+        <div class="simon-wheel" role="application" aria-label="Botones musicales de Simón Dice">
+          <button type="button" class="simon-pad pad-0" data-simon-pad="0" aria-label="Verde"></button>
+          <button type="button" class="simon-pad pad-1" data-simon-pad="1" aria-label="Rojo"></button>
+          <button type="button" class="simon-pad pad-2" data-simon-pad="2" aria-label="Amarillo"></button>
+          <button type="button" class="simon-pad pad-3" data-simon-pad="3" aria-label="Azul"></button>
+
+          <div class="simon-center">
+            <button type="button" id="btn-simon-start" class="simon-center-btn">Iniciar</button>
+            <div id="simon-center-msg" class="simon-prompt" style="display:none;">Observa</div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Modal para personalizar Nombres e Iniciales -->
@@ -1267,16 +1737,24 @@
       let activeScreen = "hub";
 
       const SCREEN_META = {
-        hub: { title: "Juegos de Viaje", sub: "Hub familiar sin internet" },
+        hub: { title: "Juegos de Viaje", sub: "7 juegos familiares sin internet" },
         dots: { title: "Puntos y Cajas", sub: "Cierra cuadrados con tu inicial" },
+        memory: { title: "Memoria de Parejas", sub: "Encuentra parejas y repite turno" },
+        c4: { title: "Conecta 4", sub: "Alinea 4 fichas de tu color" },
+        simon: { title: "Simón Dice", sub: "Secuencia de colores y sonidos" },
         hangman: { title: "Ahorcado Infantil", sub: "Salva los 6 globos del robot" },
         ttt: { title: "3 en Línea", sub: "Clásico y Modo Infinito" },
         maze: { title: "Laberintos", sub: "Traza con el dedo o descarga PDF" }
       };
 
+      let stopSimonTimersFn = null;
+
       function openScreen(screenKey) {
+        if (activeScreen === "simon" && screenKey !== "simon" && typeof stopSimonTimersFn === "function") {
+          stopSimonTimersFn();
+        }
         activeScreen = screenKey;
-        const allKeys = ["hub", "dots", "hangman", "ttt", "maze"];
+        const allKeys = ["hub", "dots", "memory", "c4", "simon", "hangman", "ttt", "maze"];
         for (let i = 0; i < allKeys.length; i++) {
           const k = allKeys[i];
           const el = document.getElementById("screen-" + k);
@@ -1299,6 +1777,9 @@
 
         if (screenKey === "dots") renderDotsHeaderAndBoard();
         if (screenKey === "ttt") refreshTttHeader();
+        if (screenKey === "memory") refreshMemoryHeader();
+        if (screenKey === "c4") refreshC4Header();
+        if (screenKey === "simon") refreshSimonHeader();
       }
 
       document.getElementById("btn-back-hub").addEventListener("click", function () {
@@ -1361,6 +1842,9 @@
         syncProfileLabels();
         renderDotsHeaderAndBoard();
         refreshTttHeader();
+        refreshMemoryHeader();
+        refreshC4Header();
+        refreshSimonHeader();
         modalEl.classList.remove("visible");
       });
 
@@ -2747,6 +3231,790 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
       });
 
+      // =========================================================================
+      // JUEGO 5: MEMORIA DE PAREJAS (POR TURNOS + VS ROBOT)
+      // =========================================================================
+      const MEMORY_THEMES = {
+        animales: ["🦁", "🐘", "🐬", "🐢", "🐧", "🦊", "🐸", "🦋", "🐙", "🦒", "🐨", "🦉"],
+        espacio: ["🦖", "🦕", "🚀", "🪐", "👨‍🚀", "👽", "☄️", "🌙", "⭐", "🛸", "🌋", "🔭"],
+        aventura: ["⚽", "🏀", "🚲", "🛹", "🏰", "🏴‍☠️", "🐉", "🤖", "🎸", "🏆", "⛺", "👑"]
+      };
+
+      const memState = {
+        theme: "animales",
+        pairsCount: 6,
+        mode: "2p",
+        cards: [],       // { emoji, matchedBy: 0|1|2, flipped: bool }
+        firstIdx: -1,
+        secondIdx: -1,
+        locked: false,
+        turn: 1,
+        scores: [0, 0, 0],
+        seenMemory: {},  // índice -> emoji recordado por el Robot
+        gameOver: false,
+        timer: null
+      };
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = (Math.random() * (i + 1)) | 0;
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function initMemoryGame() {
+        if (memState.timer) {
+          clearTimeout(memState.timer);
+          memState.timer = null;
+        }
+        const pool = (MEMORY_THEMES[memState.theme] || MEMORY_THEMES.animales).slice();
+        shuffleArray(pool);
+        const chosen = pool.slice(0, memState.pairsCount);
+        const deck = [];
+        for (let i = 0; i < chosen.length; i++) {
+          deck.push({ emoji: chosen[i], matchedBy: 0, flipped: false });
+          deck.push({ emoji: chosen[i], matchedBy: 0, flipped: false });
+        }
+        shuffleArray(deck);
+
+        memState.cards = deck;
+        memState.firstIdx = -1;
+        memState.secondIdx = -1;
+        memState.locked = false;
+        memState.turn = 1;
+        memState.scores = [0, 0, 0];
+        memState.seenMemory = {};
+        memState.gameOver = false;
+
+        document.getElementById("mem-result").classList.remove("visible");
+        document.getElementById("mem-status-msg").textContent = "Voltea 2 cartas";
+        refreshMemoryHeader();
+        renderMemoryGrid();
+      }
+
+      function getMemOpponent() {
+        return memState.mode === "cpu" ? profiles.robot : profiles.p2;
+      }
+
+      function refreshMemoryHeader() {
+        const p2Prof = getMemOpponent();
+        document.getElementById("mem-p1-badge").textContent = profiles.p1.initial;
+        document.getElementById("mem-p1-name").textContent = profiles.p1.name;
+        document.getElementById("mem-p1-score").textContent = String(memState.scores[1]);
+
+        const b2 = document.getElementById("mem-p2-badge");
+        b2.textContent = p2Prof.initial;
+        b2.style.background = p2Prof.color;
+        document.getElementById("mem-p2-name").textContent = p2Prof.name;
+        document.getElementById("mem-p2-score").textContent = String(memState.scores[2]);
+
+        const t1 = document.getElementById("mem-turn-p1");
+        const t2 = document.getElementById("mem-turn-p2");
+        t1.classList.toggle("active-turn", !memState.gameOver && memState.turn === 1);
+        t2.classList.toggle("active-turn", !memState.gameOver && memState.turn === 2);
+        t2.classList.toggle("robot-side", memState.mode === "cpu");
+        t2.classList.toggle("p2-side", memState.mode !== "cpu");
+      }
+
+      function renderMemoryGrid() {
+        const grid = document.getElementById("mem-grid");
+        grid.innerHTML = "";
+        const p2Prof = getMemOpponent();
+
+        for (let i = 0; i < memState.cards.length; i++) {
+          const c = memState.cards[i];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mem-card";
+
+          if (c.matchedBy !== 0 || c.flipped) {
+            btn.classList.add("flipped");
+            if (c.matchedBy === 1) btn.classList.add("matched-1");
+            else if (c.matchedBy === 2) btn.classList.add(memState.mode === "cpu" ? "matched-cpu" : "matched-2");
+            btn.textContent = c.emoji;
+
+            if (c.matchedBy !== 0) {
+              const tag = document.createElement("span");
+              tag.className = "mem-owner-tag";
+              const prof = c.matchedBy === 1 ? profiles.p1 : p2Prof;
+              tag.style.color = prof.color;
+              tag.textContent = prof.initial;
+              btn.appendChild(tag);
+            }
+          } else {
+            const mark = document.createElement("span");
+            mark.className = "card-back-mark";
+            mark.textContent = "?";
+            btn.appendChild(mark);
+          }
+
+          btn.addEventListener("click", function () {
+            flipMemoryCard(i, false);
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      function flipMemoryCard(idx, fromCpu) {
+        if (memState.gameOver || memState.locked) return;
+        if (!fromCpu && memState.mode === "cpu" && memState.turn === 2) return;
+
+        const card = memState.cards[idx];
+        if (!card || card.matchedBy !== 0 || card.flipped) return;
+
+        card.flipped = true;
+        // El Robot recuerda con un 68% de probabilidad para que sea divertido para un niño de 7 años
+        if (Math.random() < 0.68) {
+          memState.seenMemory[idx] = card.emoji;
+        }
+        renderMemoryGrid();
+
+        if (memState.firstIdx === -1) {
+          memState.firstIdx = idx;
+          return;
+        }
+
+        memState.secondIdx = idx;
+        memState.locked = true;
+
+        const c1 = memState.cards[memState.firstIdx];
+        const c2 = memState.cards[memState.secondIdx];
+        const msgEl = document.getElementById("mem-status-msg");
+
+        if (c1.emoji === c2.emoji) {
+          const i1 = memState.firstIdx, i2 = memState.secondIdx;
+          memState.timer = setTimeout(function () {
+            c1.matchedBy = memState.turn;
+            c2.matchedBy = memState.turn;
+            delete memState.seenMemory[i1];
+            delete memState.seenMemory[i2];
+            memState.scores[memState.turn]++;
+            memState.firstIdx = -1;
+            memState.secondIdx = -1;
+            memState.locked = false;
+
+            if (memState.scores[1] + memState.scores[2] >= memState.pairsCount) {
+              memState.gameOver = true;
+              finishMemoryGame();
+            } else {
+              msgEl.textContent = "¡Pareja! Repite turno";
+              if (memState.mode === "cpu" && memState.turn === 2) {
+                memState.timer = setTimeout(runMemoryCpuTurn, 550);
+              }
+            }
+            refreshMemoryHeader();
+            renderMemoryGrid();
+          }, 360);
+        } else {
+          msgEl.textContent = "No coinciden...";
+          memState.timer = setTimeout(function () {
+            c1.flipped = false;
+            c2.flipped = false;
+            memState.firstIdx = -1;
+            memState.secondIdx = -1;
+            memState.locked = false;
+            memState.turn = memState.turn === 1 ? 2 : 1;
+            msgEl.textContent = memState.mode === "cpu" && memState.turn === 2 ? "Turno Robot..." : "Tu turno";
+            refreshMemoryHeader();
+            renderMemoryGrid();
+
+            if (!memState.gameOver && memState.mode === "cpu" && memState.turn === 2) {
+              memState.timer = setTimeout(runMemoryCpuTurn, 520);
+            }
+          }, 780);
+        }
+      }
+
+      function runMemoryCpuTurn() {
+        if (memState.gameOver || memState.turn !== 2 || memState.locked) return;
+        const available = [];
+        for (let i = 0; i < memState.cards.length; i++) {
+          if (memState.cards[i].matchedBy === 0 && !memState.cards[i].flipped) {
+            available.push(i);
+          }
+        }
+        if (available.length < 2) return;
+
+        // 1. Buscar si el Robot recuerda una pareja completa
+        const byEmoji = {};
+        let knownPair = null;
+        for (let i = 0; i < available.length; i++) {
+          const idx = available[i];
+          const em = memState.seenMemory[idx];
+          if (em) {
+            if (byEmoji[em] !== undefined) {
+              knownPair = [byEmoji[em], idx];
+              break;
+            }
+            byEmoji[em] = idx;
+          }
+        }
+
+        let firstPick = knownPair ? knownPair[0] : available[(Math.random() * available.length) | 0];
+        flipMemoryCard(firstPick, true);
+
+        memState.timer = setTimeout(function () {
+          if (memState.gameOver || memState.turn !== 2) return;
+          let secondPick = -1;
+          if (knownPair) {
+            secondPick = knownPair[1];
+          } else {
+            const firstEmoji = memState.cards[firstPick].emoji;
+            for (let i = 0; i < available.length; i++) {
+              const idx = available[i];
+              if (idx !== firstPick && memState.seenMemory[idx] === firstEmoji) {
+                secondPick = idx;
+                break;
+              }
+            }
+            if (secondPick === -1) {
+              const rem = available.filter(function (x) { return x !== firstPick; });
+              secondPick = rem[(Math.random() * rem.length) | 0];
+            }
+          }
+          flipMemoryCard(secondPick, true);
+        }, 520);
+      }
+
+      function finishMemoryGame() {
+        const s1 = memState.scores[1], s2 = memState.scores[2];
+        const p2Prof = getMemOpponent();
+        const titleEl = document.getElementById("mem-result-title");
+        const subEl = document.getElementById("mem-result-sub");
+
+        if (s1 > s2) {
+          awardWin(1, memState.mode === "cpu");
+          titleEl.textContent = `¡Ganó ${profiles.p1.name}! 🎉`;
+        } else if (s2 > s1) {
+          awardWin(2, memState.mode === "cpu");
+          titleEl.textContent = `¡Ganó ${p2Prof.name}! 🎉`;
+        } else {
+          titleEl.textContent = "¡Empate de memoria! 🤝";
+        }
+        subEl.textContent = `${profiles.p1.name}: ${s1} parejas · ${p2Prof.name}: ${s2} parejas`;
+        document.getElementById("mem-result").classList.add("visible");
+      }
+
+      document.querySelectorAll("[data-mem-theme]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          memState.theme = this.getAttribute("data-mem-theme");
+          document.querySelectorAll("[data-mem-theme]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          initMemoryGame();
+        });
+      });
+
+      document.querySelectorAll("[data-mem-pairs]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          memState.pairsCount = Number(this.getAttribute("data-mem-pairs")) || 6;
+          document.querySelectorAll("[data-mem-pairs]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          initMemoryGame();
+        });
+      });
+
+      document.querySelectorAll("[data-mem-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          memState.mode = this.getAttribute("data-mem-mode");
+          document.querySelectorAll("[data-mem-mode]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          initMemoryGame();
+        });
+      });
+
+      document.getElementById("btn-mem-restart").addEventListener("click", initMemoryGame);
+
+      // =========================================================================
+      // JUEGO 6: CONECTA 4 (4 EN LÍNEA CON FÍSICA DE CAÍDA SUAVE)
+      // =========================================================================
+      const C4_ROWS = 6;
+      const C4_COLS = 7;
+
+      const c4State = {
+        mode: "2p",
+        board: [],     // 6 filas x 7 columnas (0, 1, 2)
+        turn: 1,
+        lastDrop: null,
+        winCells: [],
+        gameOver: false,
+        cpuTimer: null
+      };
+
+      function initC4Game() {
+        if (c4State.cpuTimer) {
+          clearTimeout(c4State.cpuTimer);
+          c4State.cpuTimer = null;
+        }
+        c4State.board = [];
+        for (let r = 0; r < C4_ROWS; r++) {
+          c4State.board.push(new Array(C4_COLS).fill(0));
+        }
+        c4State.turn = 1;
+        c4State.lastDrop = null;
+        c4State.winCells = [];
+        c4State.gameOver = false;
+
+        document.getElementById("c4-result").classList.remove("visible");
+        document.getElementById("c4-status-msg").textContent = "Toca una columna";
+        refreshC4Header();
+        renderC4Board();
+      }
+
+      function getC4Opponent() {
+        return c4State.mode === "cpu" ? profiles.robot : profiles.p2;
+      }
+
+      function refreshC4Header() {
+        const p2Prof = getC4Opponent();
+        document.getElementById("c4-p1-badge").textContent = profiles.p1.initial;
+        document.getElementById("c4-p1-name").textContent = profiles.p1.name;
+        const b2 = document.getElementById("c4-p2-badge");
+        b2.textContent = p2Prof.initial;
+        b2.style.background = p2Prof.color;
+        document.getElementById("c4-p2-name").textContent = p2Prof.name;
+
+        const t1 = document.getElementById("c4-turn-p1");
+        const t2 = document.getElementById("c4-turn-p2");
+        t1.classList.toggle("active-turn", !c4State.gameOver && c4State.turn === 1);
+        t2.classList.toggle("active-turn", !c4State.gameOver && c4State.turn === 2);
+        t2.classList.toggle("robot-side", c4State.mode === "cpu");
+        t2.classList.toggle("p2-side", c4State.mode !== "cpu");
+      }
+
+      function getAvailableC4Row(boardMat, col) {
+        for (let r = C4_ROWS - 1; r >= 0; r--) {
+          if (boardMat[r][col] === 0) return r;
+        }
+        return -1;
+      }
+
+      function checkC4Winner(boardMat) {
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        for (let r = 0; r < C4_ROWS; r++) {
+          for (let c = 0; c < C4_COLS; c++) {
+            const p = boardMat[r][c];
+            if (p === 0) continue;
+            for (let d = 0; d < dirs.length; d++) {
+              const dr = dirs[d][0], dc = dirs[d][1];
+              const rEnd = r + dr * 3, cEnd = c + dc * 3;
+              if (rEnd < 0 || rEnd >= C4_ROWS || cEnd < 0 || cEnd >= C4_COLS) continue;
+              if (
+                boardMat[r + dr][c + dc] === p &&
+                boardMat[r + dr * 2][c + dc * 2] === p &&
+                boardMat[rEnd][cEnd] === p
+              ) {
+                return {
+                  winner: p,
+                  cells: [
+                    r * C4_COLS + c,
+                    (r + dr) * C4_COLS + (c + dc),
+                    (r + dr * 2) * C4_COLS + (c + dc * 2),
+                    rEnd * C4_COLS + cEnd
+                  ]
+                };
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function dropC4Column(col, fromCpu) {
+        if (c4State.gameOver) return;
+        if (!fromCpu && c4State.mode === "cpu" && c4State.turn === 2) return;
+
+        const targetRow = getAvailableC4Row(c4State.board, col);
+        if (targetRow === -1) return;
+
+        const p = c4State.turn;
+        c4State.board[targetRow][col] = p;
+        c4State.lastDrop = { r: targetRow, c: col };
+
+        const winInfo = checkC4Winner(c4State.board);
+        const msgEl = document.getElementById("c4-status-msg");
+
+        if (winInfo) {
+          c4State.gameOver = true;
+          c4State.winCells = winInfo.cells;
+          const p2Prof = getC4Opponent();
+          const winName = winInfo.winner === 1 ? profiles.p1.name : p2Prof.name;
+          awardWin(winInfo.winner, c4State.mode === "cpu");
+          document.getElementById("c4-result-title").textContent = `¡4 en Línea de ${winName}! 🎉`;
+          document.getElementById("c4-result-sub").textContent = "Gran jugada conectando 4 fichas";
+          document.getElementById("c4-result").classList.add("visible");
+          msgEl.textContent = "Finalizado";
+          refreshC4Header();
+          renderC4Board();
+          return;
+        }
+
+        // Empate si fila superior llena
+        let full = true;
+        for (let c = 0; c < C4_COLS; c++) {
+          if (c4State.board[0][c] === 0) { full = false; break; }
+        }
+        if (full) {
+          c4State.gameOver = true;
+          document.getElementById("c4-result-title").textContent = "¡Tablero lleno! Empate 🤝";
+          document.getElementById("c4-result-sub").textContent = "Partida muy reñida";
+          document.getElementById("c4-result").classList.add("visible");
+          msgEl.textContent = "Empate";
+          refreshC4Header();
+          renderC4Board();
+          return;
+        }
+
+        c4State.turn = p === 1 ? 2 : 1;
+        msgEl.textContent = c4State.mode === "cpu" && c4State.turn === 2 ? "Pensando..." : "Toca una columna";
+        refreshC4Header();
+        renderC4Board();
+
+        if (!c4State.gameOver && c4State.mode === "cpu" && c4State.turn === 2) {
+          c4State.cpuTimer = setTimeout(runC4CpuTurn, 440);
+        }
+      }
+
+      function runC4CpuTurn() {
+        if (c4State.gameOver || c4State.turn !== 2) return;
+        const validCols = [];
+        for (let c = 0; c < C4_COLS; c++) {
+          if (getAvailableC4Row(c4State.board, c) !== -1) validCols.push(c);
+        }
+        if (validCols.length === 0) return;
+
+        // 1. Si puede ganar ahora mismo, jugar esa columna
+        for (let i = 0; i < validCols.length; i++) {
+          const col = validCols[i];
+          const r = getAvailableC4Row(c4State.board, col);
+          c4State.board[r][col] = 2;
+          const win = checkC4Winner(c4State.board);
+          c4State.board[r][col] = 0;
+          if (win && win.winner === 2) {
+            dropC4Column(col, true);
+            return;
+          }
+        }
+
+        // 2. Si el jugador 1 puede ganar en su siguiente turno, bloquearlo
+        for (let i = 0; i < validCols.length; i++) {
+          const col = validCols[i];
+          const r = getAvailableC4Row(c4State.board, col);
+          c4State.board[r][col] = 1;
+          const win = checkC4Winner(c4State.board);
+          c4State.board[r][col] = 0;
+          if (win && win.winner === 1) {
+            dropC4Column(col, true);
+            return;
+          }
+        }
+
+        // 3. Evitar regalar una victoria inmediata arriba de la ficha jugada
+        const safeCols = validCols.filter(function (col) {
+          const r = getAvailableC4Row(c4State.board, col);
+          if (r <= 0) return true;
+          c4State.board[r][col] = 2;
+          c4State.board[r - 1][col] = 1;
+          const givesWin = checkC4Winner(c4State.board);
+          c4State.board[r - 1][col] = 0;
+          c4State.board[r][col] = 0;
+          return !(givesWin && givesWin.winner === 1);
+        });
+
+        const pool = safeCols.length > 0 ? safeCols : validCols;
+        // Preferencia ligera por columnas centrales
+        const centerPref = [3, 2, 4, 1, 5, 0, 6].filter(function (c) { return pool.indexOf(c) !== -1; });
+        const pick = Math.random() < 0.65 ? centerPref[0] : pool[(Math.random() * pool.length) | 0];
+        dropC4Column(pick, true);
+      }
+
+      function renderC4Board() {
+        const arrowsEl = document.getElementById("c4-arrows");
+        const gridEl = document.getElementById("c4-grid");
+        arrowsEl.innerHTML = "";
+        gridEl.innerHTML = "";
+
+        const p2Prof = getC4Opponent();
+
+        for (let c = 0; c < C4_COLS; c++) {
+          const abtn = document.createElement("button");
+          abtn.type = "button";
+          abtn.className = "c4-col-btn";
+          abtn.textContent = "▼";
+          abtn.addEventListener("click", function () {
+            dropC4Column(c, false);
+          });
+          arrowsEl.appendChild(abtn);
+        }
+
+        for (let r = 0; r < C4_ROWS; r++) {
+          for (let c = 0; c < C4_COLS; c++) {
+            const slot = document.createElement("div");
+            slot.className = "c4-slot";
+            const owner = c4State.board[r][c];
+
+            if (owner !== 0) {
+              const prof = owner === 1 ? profiles.p1 : p2Prof;
+              const tok = document.createElement("div");
+              tok.className = "c4-token";
+              tok.style.backgroundColor = prof.color;
+              tok.textContent = prof.initial;
+
+              if (c4State.lastDrop && c4State.lastDrop.r === r && c4State.lastDrop.c === c) {
+                tok.classList.add("dropping");
+                tok.style.setProperty("--drop-start", `-${(r + 1) * 105}%`);
+              }
+              if (c4State.winCells.indexOf(r * C4_COLS + c) !== -1) {
+                tok.classList.add("win-token");
+              }
+              slot.appendChild(tok);
+            }
+
+            slot.addEventListener("click", function () {
+              dropC4Column(c, false);
+            });
+            gridEl.appendChild(slot);
+          }
+        }
+      }
+
+      document.querySelectorAll("[data-c4-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          c4State.mode = this.getAttribute("data-c4-mode");
+          document.querySelectorAll("[data-c4-mode]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          initC4Game();
+        });
+      });
+
+      document.getElementById("btn-c4-reset").addEventListener("click", initC4Game);
+      document.getElementById("btn-c4-again").addEventListener("click", initC4Game);
+
+      // =========================================================================
+      // JUEGO 7: SIMÓN DICE (COLORES Y SONIDOS CON WEB AUDIO API)
+      // =========================================================================
+      const SIMON_BEST_KEY = "juegos_viaje_simon_best_v1";
+      const SIMON_FREQS = [329.63, 440.0, 554.37, 659.25]; // Mi4, La4, Do#5, Mi5 (acorde mayor alegre)
+
+      const simonState = {
+        mode: "solo",       // "solo" o "duel"
+        speed: "normal",    // "normal" o "fast"
+        muted: false,
+        sequence: [],
+        userStep: 0,
+        playingSeq: false,
+        active: false,
+        duelPlayer: 1,      // En modo duelo alterna jugador 1 y 2 en cada ronda
+        bestScore: 0,
+        timers: [],
+        audioCtx: null
+      };
+
+      try {
+        simonState.bestScore = Number(localStorage.getItem(SIMON_BEST_KEY)) || 0;
+      } catch (_) {}
+
+      function playSimonTone(freq, durationMs, waveType) {
+        if (simonState.muted) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+          if (!simonState.audioCtx) simonState.audioCtx = new AudioCtx();
+          const ctx = simonState.audioCtx;
+          if (ctx.state === "suspended") ctx.resume();
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = waveType || "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.24, ctx.currentTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + durationMs / 1000 + 0.02);
+        } catch (_) {}
+      }
+
+      function clearSimonTimers() {
+        while (simonState.timers.length > 0) {
+          clearTimeout(simonState.timers.pop());
+        }
+        document.querySelectorAll("[data-simon-pad]").forEach(function (p) {
+          p.classList.remove("lit");
+        });
+      }
+
+      stopSimonTimersFn = function () {
+        clearSimonTimers();
+        simonState.playingSeq = false;
+        simonState.active = false;
+        refreshSimonHeader();
+      };
+
+      function lightSimonPad(padIdx, durationMs) {
+        const padEl = document.querySelector(`[data-simon-pad="${padIdx}"]`);
+        if (padEl) padEl.classList.add("lit");
+        playSimonTone(SIMON_FREQS[padIdx] || 440, durationMs, "triangle");
+
+        const t = setTimeout(function () {
+          if (padEl) padEl.classList.remove("lit");
+        }, durationMs);
+        simonState.timers.push(t);
+      }
+
+      function refreshSimonHeader() {
+        document.getElementById("simon-best").textContent = String(simonState.bestScore);
+        document.getElementById("simon-level").textContent = String(simonState.sequence.length);
+
+        const startBtn = document.getElementById("btn-simon-start");
+        const centerMsg = document.getElementById("simon-center-msg");
+        const whoEl = document.getElementById("simon-turn-who");
+        const capEl = document.getElementById("simon-turn-caption");
+
+        capEl.textContent = simonState.mode === "duel" ? "Turno de" : "Estado";
+
+        if (!simonState.active) {
+          startBtn.style.display = "inline-block";
+          centerMsg.style.display = "none";
+          whoEl.textContent = "Pulsa Iniciar";
+          return;
+        }
+
+        startBtn.style.display = "none";
+        centerMsg.style.display = "block";
+
+        if (simonState.mode === "duel") {
+          const pName = simonState.duelPlayer === 1 ? profiles.p1.name : profiles.p2.name;
+          whoEl.textContent = pName;
+          centerMsg.textContent = simonState.playingSeq ? `Mira, ${pName}` : `¡Dale, ${pName}!`;
+        } else {
+          whoEl.textContent = simonState.playingSeq ? "Observa..." : "¡Tu turno!";
+          centerMsg.textContent = simonState.playingSeq ? "Observa" : "Repite";
+        }
+      }
+
+      function startSimonGame() {
+        clearSimonTimers();
+        simonState.sequence = [];
+        simonState.userStep = 0;
+        simonState.active = true;
+        simonState.duelPlayer = 1;
+        document.getElementById("simon-result").classList.remove("visible");
+        nextSimonRound();
+      }
+
+      function nextSimonRound() {
+        simonState.sequence.push((Math.random() * 4) | 0);
+        simonState.userStep = 0;
+        simonState.playingSeq = true;
+        refreshSimonHeader();
+
+        const stepInterval = simonState.speed === "fast" ? 410 : 620;
+        const litDuration = simonState.speed === "fast" ? 260 : 410;
+
+        for (let i = 0; i < simonState.sequence.length; i++) {
+          const padIdx = simonState.sequence[i];
+          const t = setTimeout(function () {
+            lightSimonPad(padIdx, litDuration);
+          }, 420 + i * stepInterval);
+          simonState.timers.push(t);
+        }
+
+        const unlockT = setTimeout(function () {
+          simonState.playingSeq = false;
+          refreshSimonHeader();
+        }, 440 + simonState.sequence.length * stepInterval);
+        simonState.timers.push(unlockT);
+      }
+
+      function pressSimonPad(padIdx) {
+        if (!simonState.active || simonState.playingSeq) return;
+
+        const expected = simonState.sequence[simonState.userStep];
+        if (padIdx !== expected) {
+          // Falló la secuencia
+          playSimonTone(155, 420, "sawtooth");
+          const reached = Math.max(0, simonState.sequence.length - 1);
+          simonState.active = false;
+          simonState.playingSeq = false;
+
+          const resCard = document.getElementById("simon-result");
+          const resTitle = document.getElementById("simon-result-title");
+          const resSub = document.getElementById("simon-result-sub");
+
+          if (simonState.mode === "duel") {
+            const winnerNum = simonState.duelPlayer === 1 ? 2 : 1;
+            const winName = winnerNum === 1 ? profiles.p1.name : profiles.p2.name;
+            const missName = simonState.duelPlayer === 1 ? profiles.p1.name : profiles.p2.name;
+            awardWin(winnerNum, false);
+            resTitle.textContent = `¡Punto para ${winName}! 🏆`;
+            resSub.textContent = `${missName} falló en el nivel ${simonState.sequence.length}.`;
+          } else {
+            resTitle.textContent = `¡Llegaste al nivel ${reached}! 🎵`;
+            resSub.textContent = `Mejor récord familiar: ${simonState.bestScore}`;
+          }
+          resCard.classList.add("visible");
+          refreshSimonHeader();
+          return;
+        }
+
+        lightSimonPad(padIdx, 240);
+        simonState.userStep++;
+
+        if (simonState.userStep >= simonState.sequence.length) {
+          // Ronda completada con éxito
+          const completedLevel = simonState.sequence.length;
+          if (completedLevel > simonState.bestScore) {
+            simonState.bestScore = completedLevel;
+            try { localStorage.setItem(SIMON_BEST_KEY, String(completedLevel)); } catch (_) {}
+          }
+
+          simonState.playingSeq = true;
+          if (simonState.mode === "duel") {
+            simonState.duelPlayer = simonState.duelPlayer === 1 ? 2 : 1;
+          }
+          refreshSimonHeader();
+
+          const nextT = setTimeout(nextSimonRound, 650);
+          simonState.timers.push(nextT);
+        }
+      }
+
+      document.querySelectorAll("[data-simon-pad]").forEach(function (pad) {
+        pad.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          pressSimonPad(Number(this.getAttribute("data-simon-pad")));
+        });
+      });
+
+      document.getElementById("btn-simon-start").addEventListener("click", startSimonGame);
+      document.getElementById("btn-simon-retry").addEventListener("click", startSimonGame);
+
+      document.getElementById("btn-simon-mute").addEventListener("click", function () {
+        simonState.muted = !simonState.muted;
+        this.textContent = simonState.muted ? "Silencio 🔇" : "Sonido 🔊";
+      });
+
+      document.querySelectorAll("[data-simon-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          stopSimonTimersFn();
+          simonState.mode = this.getAttribute("data-simon-mode");
+          simonState.sequence = [];
+          document.querySelectorAll("[data-simon-mode]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          document.getElementById("simon-result").classList.remove("visible");
+          refreshSimonHeader();
+        });
+      });
+
+      document.querySelectorAll("[data-simon-speed]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          simonState.speed = this.getAttribute("data-simon-speed");
+          document.querySelectorAll("[data-simon-speed]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        });
+      });
+
       // Teclado físico opcional para Ahorcado o Laberinto en computador
       window.addEventListener("keydown", function (e) {
         if (modalEl.classList.contains("visible")) return;
@@ -2794,13 +4062,24 @@
         "serviceWorker" in navigator &&
         (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")
       ) {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
+        let refreshingSw = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (refreshingSw) return;
+          refreshingSw = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register("./sw.js").then(function (reg) {
+          if (reg && typeof reg.update === "function") reg.update();
+        }).catch(function () {});
       }
 
       // Inicializar todo el Hub
       loadProfiles();
       syncProfileLabels();
       initDotsGame();
+      initMemoryGame();
+      initC4Game();
+      refreshSimonHeader();
       startHangmanRandom();
       initTttGame();
       initMazeGame();

@@ -1,7 +1,7 @@
 {
-  "name": "Juegos de Viaje — Hub Familiar",
+  "name": "Juegos de Viaje — Hub Familiar (7 Juegos)",
   "short_name": "Juegos Viaje",
-  "description": "Hub de juegos familiares offline para el celular: Puntos y Cajas con iniciales, Ahorcado infantil, 3 en Línea y Laberintos con PDF Carta.",
+  "description": "Hub familiar offline con 7 juegos: Puntos y Cajas, Memoria, Conecta 4, Simón Dice, Ahorcado infantil, 3 en Línea y Laberintos PDF.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-const CACHE_NAME = "juegos-viaje-hub-v3";
+const CACHE_NAME = "juegos-viaje-hub-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -24,7 +24,6 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first con respaldo offline inmediato para actualizar fácil cuando hay internet y jugar sin conexión en viajes
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
